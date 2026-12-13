@@ -1,40 +1,53 @@
-import Submission from "../models/Submission.js";
+import { query, toApi } from "../config/db.js";
 import { sendSubmissionEmails } from "./mail.service.js";
+import { upsertContact } from "./contacts.service.js";
+
+const clip = (v, n) => String(v ?? "").trim().slice(0, n);
 
 /**
- * Persists a form submission to MongoDB, then attempts to send the
- * notification/auto-reply emails. If email sending fails, the submission
- * is still saved (so no data is lost) and the failure is reported back
- * to the caller via `emailSent: false`.
+ * Saves a form submission, links it to a contact, then tries to send the notification and
+ * auto-reply emails. If email fails the submission is still saved, with `emailSent: false`.
  */
 export const createSubmission = async (payload) => {
-  const submission = await Submission.create(payload);
+  const email = clip(payload.email, 200).toLowerCase();
+  const contactId =
+    payload.formType === "newsletter"
+      ? null
+      : await upsertContact({ name: payload.name, email, phone: payload.phone, company: payload.company }).catch((err) => {
+          console.error("[submission.service] contact upsert failed:", err.message);
+          return null;
+        });
+
+  const { rows } = await query(
+    `insert into submissions (form_type, name, email, phone, company, subject, message, source, contact_id, ip, user_agent)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+     returning *`,
+    [
+      payload.formType,
+      clip(payload.name, 200),
+      email,
+      clip(payload.phone, 40),
+      clip(payload.company, 200),
+      clip(payload.subject, 300),
+      clip(payload.message, 5000),
+      clip(payload.source, 200),
+      contactId,
+      clip(payload.ip, 100),
+      clip(payload.userAgent, 500),
+    ]
+  );
+  const submission = toApi(rows[0]);
 
   try {
     await sendSubmissionEmails(submission);
     submission.emailSent = true;
-    await submission.save();
   } catch (err) {
     console.error("[submission.service] Failed to send email:", err.message);
     submission.emailSent = false;
-    await submission.save();
   }
+  await query("update submissions set email_sent = $2 where id = $1", [submission.id, submission.emailSent]);
 
   return submission;
 };
 
-export const listSubmissions = async ({ formType, page = 1, limit = 25 } = {}) => {
-  const query = {};
-  if (formType) query.formType = formType;
-
-  const skip = (Math.max(1, page) - 1) * limit;
-
-  const [items, total] = await Promise.all([
-    Submission.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit),
-    Submission.countDocuments(query),
-  ]);
-
-  return { items, total, page: Number(page), limit: Number(limit) };
-};
-
-export default { createSubmission, listSubmissions };
+export default { createSubmission };

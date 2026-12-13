@@ -1,36 +1,19 @@
-import whatsappIcon from "./assets/logo/whatsapp.png";
+import { FaWhatsapp } from "react-icons/fa6";
+import { useContact } from "./lib/site";
 
+/** The only floating widget on the site: a quiet WhatsApp shortcut. */
 const FloatingWhatsapp = () => {
+  const { whatsappWith } = useContact();
   return (
-    <a
-      href="https://wa.me/919811263046?text=Hello%20AIxperts%20Labs%2C%20I%20would%20like%20to%20inquire%20about%20your%20services"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp"
-      className="fixed bottom-30 right-6 z-[9999] group"
-    >
-      <div className="relative">
-
-        {/* Glow */}
-        <div className="absolute inset-0 rounded-full bg-green-400 blur-2xl opacity-40 group-hover:opacity-70 transition"></div>
-
-        {/* Pulse */}
-        <div className="absolute inset-0 rounded-full bg-green-500 animate-ping opacity-20"></div>
-
-        {/* Button */}
-        <div className="relative w-16 h-16 rounded-full bg-white shadow-2xl flex items-center justify-center 
-        hover:scale-110 transition-all duration-300 border border-green-200">
-
-          <img
-            src={whatsappIcon}
-            alt="WhatsApp"
-            className="w-10 h-10 object-contain"
-          />
-
-        </div>
-
-      </div>
-    </a>
+  <a
+    href={whatsappWith("Hello AIxperts Labs, I would like to know more about your services")}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat with us on WhatsApp"
+    className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(5,8,22,0.25)] hover:scale-105 transition"
+  >
+    <FaWhatsapp className="h-6 w-6" aria-hidden="true" />
+  </a>
   );
 };
 

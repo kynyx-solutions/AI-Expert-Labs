@@ -1,0 +1,367 @@
+import React, { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { ArrowRight, Check, ChevronDown, Menu, X } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import { useAnnouncement, useContact, useSocialLinks } from "./lib/site";
+import logo from "./assets/logo/logo.png";
+import { submitForm } from "./lib/api";
+import { tracks } from "./data/tracks";
+import { inputCls } from "./ui";
+
+/** Built-in contact details. Components use useContact(), which applies admin overrides. */
+export const CONTACT = {
+  email: "support@aixpertslabs.com",
+  phone: "+91 98112 63046",
+  phoneHref: "tel:+919811263046",
+  whatsapp: "https://wa.me/919811263046",
+};
+
+const academyLinks = [
+  { to: "/academy", label: "Academy overview", note: "All tracks and programs" },
+  ...tracks.map((t) => ({ to: t.path, label: t.name, note: t.short })),
+];
+
+// One order for desktop and mobile. "academy" marks the dropdown.
+const NAV: [string, string][] = [
+  ["/", "Home"],
+  ["/services", "Services"],
+  ["/about", "About"],
+  ["/portfolio", "Work"],
+  ["/hellogini", "HelloGini"],
+  ["academy", "Academy"],
+  ["/blog", "Blog"],
+  ["/contact", "Contact"],
+];
+
+const linkTone = (active: boolean, light: boolean) =>
+  light
+    ? active ? "text-white" : "text-white/75 hover:text-white"
+    : active ? "text-ink" : "text-slate-600 hover:text-ink";
+
+function ConsultPopup({ onClose }: { onClose: () => void }) {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      await submitForm({
+        formType: "free-consultation",
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        subject: "Free Consultation Request",
+        message: form.message,
+        source: "navbar-popup",
+      });
+      setStatus("sent");
+      setTimeout(onClose, 2200);
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <div className="fixed top-[88px] right-4 left-4 sm:left-auto sm:right-6 z-50 sm:w-[420px]">
+      <div className="bg-white rounded-3xl border border-line shadow-[0_24px_80px_rgba(5,8,22,0.18)] p-6 animate-slideDown">
+        <div className="flex justify-between items-start mb-5">
+          <div>
+            <h3 className="font-display font-semibold text-xl text-ink">Book a free consultation</h3>
+            <p className="text-sm text-slate-500 mt-1">A 30-minute call with an engineer. We reply within one working day.</p>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-900">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {status === "sent" ? (
+          <p className="flex items-center gap-2 rounded-2xl bg-paper p-4 text-[15px] text-slate-800">
+            <Check className="w-5 h-5 text-orange-600" aria-hidden="true" /> Thanks. We will be in touch shortly.
+          </p>
+        ) : (
+          <form className="space-y-3" onSubmit={submit}>
+            <input aria-label="Full name" name="name" placeholder="Full name" value={form.name} onChange={change} required className={inputCls} />
+            <input aria-label="Email" type="email" name="email" placeholder="Email" value={form.email} onChange={change} required className={inputCls} />
+            <input aria-label="Phone" type="tel" name="phone" placeholder="Phone (optional)" value={form.phone} onChange={change} className={inputCls} />
+            <textarea aria-label="What do you need?" rows={3} name="message" placeholder="What would you like to build or improve?" value={form.message} onChange={change} className={inputCls} />
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="w-full rounded-full bg-orange-500 py-3 font-semibold text-white hover:bg-orange-600 transition disabled:opacity-60"
+            >
+              {status === "sending" ? "Sending..." : "Request a call"}
+            </button>
+            {status === "error" && <p className="text-sm text-red-600 text-center">Could not send. Please try again.</p>}
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [academyOpen, setAcademyOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [consult, setConsult] = useState(false);
+  const [overHero, setOverHero] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Pages that open with a dark hero mark it with data-hero; the navbar sits on top of it.
+  useEffect(() => {
+    const hero = document.querySelector("main [data-hero]");
+    setOverHero(!!hero && hero.getBoundingClientRect().top + window.scrollY < 1);
+  }, [pathname]);
+
+  // Transparent with a white logo over the hero; solid with the real logo once scrolled.
+  const light = overHero && !scrolled && !open;
+
+  useEffect(() => {
+    setOpen(false);
+    setAcademyOpen(false);
+  }, [pathname]);
+
+  const academyActive = pathname.startsWith("/academy") || tracks.some((t) => pathname === t.path);
+  const { show: showBar, announcement, close: closeBar } = useAnnouncement();
+
+  return (
+    <>
+      <nav
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          light
+            ? "bg-gradient-to-b from-black/40 to-transparent border-b border-transparent"
+            : `bg-white/95 backdrop-blur border-b ${scrolled ? "border-line shadow-[0_8px_30px_rgba(5,8,22,0.06)]" : "border-transparent"}`
+        }`}
+      >
+        {showBar && announcement && (
+          <div className="relative bg-navy px-10 py-2 text-center text-sm text-slate-100">
+            <span>{announcement.text}</span>
+            {announcement.linkLabel && announcement.linkUrl && (
+              announcement.linkUrl.startsWith("/") ? (
+                <Link to={announcement.linkUrl} className="ml-2 font-semibold text-orange-400 underline underline-offset-2 hover:text-orange-300">
+                  {announcement.linkLabel} →
+                </Link>
+              ) : (
+                <a href={announcement.linkUrl} target="_blank" rel="noopener noreferrer" className="ml-2 font-semibold text-orange-400 underline underline-offset-2 hover:text-orange-300">
+                  {announcement.linkLabel} →
+                </a>
+              )
+            )}
+            <button onClick={closeBar} aria-label="Close announcement" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white">
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        <div className="max-w-[1200px] h-20 mx-auto px-6 sm:px-8 flex items-center justify-between">
+          <Link to="/" className="flex items-center" aria-label="AIxperts Labs home">
+            <img
+              src={logo}
+              alt="AIxperts Labs"
+              className={`h-14 transition-[filter] duration-300 ${light ? "brightness-0 invert" : ""}`}
+            />
+          </Link>
+
+          <div className="hidden lg:flex items-center gap-8">
+            {NAV.map(([to, label]) =>
+              to === "academy" ? (
+                <div key="academy" className="relative group">
+                  <button
+                    type="button"
+                    className={`flex items-center gap-1 text-[15px] font-medium transition ${linkTone(academyActive, light)}`}
+                    aria-haspopup="true"
+                  >
+                    Academy <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition">
+                    <div className="w-[380px] bg-white rounded-3xl border border-line shadow-[0_24px_60px_rgba(5,8,22,0.12)] p-2">
+                      {academyLinks.map((l) => (
+                        <Link key={l.to} to={l.to} className="block rounded-2xl px-4 py-3 hover:bg-paper transition">
+                          <span className="block text-[15px] font-medium text-ink">{l.label}</span>
+                          <span className="block text-[13px] text-slate-500 mt-0.5">{l.note}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `text-[15px] font-medium transition ${linkTone(isActive, light)}`}>
+                  {label}
+                </NavLink>
+              )
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setConsult((v) => !v)}
+              className={`hidden sm:inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
+                light
+                  ? "border-white/70 text-white hover:bg-white hover:text-ink"
+                  : "border-navy bg-navy text-white hover:bg-slate-800"
+              }`}
+            >
+              Book a call <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              className={`lg:hidden p-2 transition ${light ? "text-white" : "text-ink"}`}
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+
+        {open && (
+          <div className="lg:hidden bg-white border-t border-line px-6 py-5 max-h-[calc(100vh-80px)] overflow-y-auto">
+            {NAV.map(([to, label]) =>
+              to === "academy" ? (
+                <div key="academy">
+                  <button
+                    type="button"
+                    onClick={() => setAcademyOpen((v) => !v)}
+                    className="w-full flex items-center justify-between py-3 text-[17px] font-medium text-ink border-b border-slate-100"
+                    aria-expanded={academyOpen}
+                  >
+                    Academy <ChevronDown className={`w-4 h-4 transition ${academyOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                  </button>
+                  {academyOpen && (
+                    <div className="py-2 border-b border-slate-100">
+                      {academyLinks.map((l) => (
+                        <Link key={l.to} to={l.to} className="block py-2.5 pl-4 text-[15px] text-slate-600">
+                          {l.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link key={to} to={to} className="block py-3 text-[17px] font-medium text-ink border-b border-slate-100">
+                  {label}
+                </Link>
+              )
+            )}
+            <button
+              onClick={() => {
+                setConsult(true);
+                setOpen(false);
+              }}
+              className="mt-5 w-full rounded-full bg-orange-500 py-3 font-semibold text-white"
+            >
+              Book a free call
+            </button>
+          </div>
+        )}
+      </nav>
+      {consult && <ConsultPopup onClose={() => setConsult(false)} />}
+    </>
+  );
+}
+
+const SOCIAL_ICONS = { instagram: FaInstagram, linkedin: FaLinkedinIn, youtube: FaYoutube, facebook: FaFacebookF, x: FaXTwitter };
+
+export function Footer() {
+  const contact = useContact();
+  const social = useSocialLinks();
+  const cols: { title: string; links: [string, string][] }[] = [
+    {
+      title: "Studio",
+      links: [
+        ["/services", "AI agents"],
+        ["/services", "AI integrations"],
+        ["/services", "Custom software and apps"],
+        ["/consultation", "Tech consultancy"],
+        ["/portfolio", "Work"],
+        ["/hellogini", "HelloGini"],
+      ],
+    },
+    {
+      title: "Academy",
+      links: [["/academy", "Overview"], ...tracks.map((t) => [t.path, t.name] as [string, string]), ["/academy#certificates", "Verify a certificate"]],
+    },
+    {
+      title: "Company",
+      links: [
+        ["/about", "About"],
+        ["/blog", "Blog"],
+        ["/contact", "Contact"],
+        ["/privacy", "Privacy policy"],
+        ["/terms", "Terms of service"],
+      ],
+    },
+  ];
+
+  return (
+    <footer className="bg-navy text-slate-400 px-6 sm:px-8 pt-20 pb-10">
+      <div className="max-w-[1200px] mx-auto">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+          <div className="max-w-[340px]">
+            <p className="font-display font-semibold text-2xl text-slate-50">AIxperts Labs</p>
+            <p className="mt-4 text-[15px] leading-relaxed">
+              An AI studio and academy. We build AI agents, integrations and software, and teach teams to use AI well.
+            </p>
+            <ul className="mt-6 space-y-2 text-[15px]">
+              <li><a href={`mailto:${contact.email}`} className="hover:text-slate-50 transition">{contact.email}</a></li>
+              <li><a href={contact.phoneHref} className="hover:text-slate-50 transition">{contact.phone}</a></li>
+              <li><a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-slate-50 transition">WhatsApp us</a></li>
+              {contact.address && <li className="whitespace-pre-line">{contact.address}</li>}
+              {contact.hours && <li>{contact.hours}</li>}
+            </ul>
+            {social.length > 0 && (
+              <div className="mt-6 flex gap-3">
+                {social.map(({ key, label, href }) => {
+                  const Icon = SOCIAL_ICONS[key];
+                  return (
+                    <a
+                      key={key}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          {cols.map((c) => (
+            <div key={c.title}>
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-slate-500 mb-5">{c.title}</p>
+              <ul className="space-y-3">
+                {c.links.map(([to, label]) => (
+                  <li key={label}>
+                    <Link to={to} className="text-[15px] hover:text-slate-50 transition">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-8">
+          <p className="text-sm text-slate-500">© {new Date().getFullYear()} AIxperts Labs Private Limited</p>
+          <p className="text-sm text-slate-500">
+            Made in <span role="img" aria-label="love">❤️</span> by{" "}
+            <a href="https://kynyx.com" target="_blank" rel="noopener" className="text-slate-300 hover:text-white transition">
+              Kynyx
+            </a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

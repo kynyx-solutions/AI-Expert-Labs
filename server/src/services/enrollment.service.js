@@ -1,30 +1,54 @@
 import { randomInt } from "node:crypto";
-import Enrollment from "../models/Enrollment.js";
+import { query } from "../config/db.js";
+import { toApi } from "../config/db.js";
 import { sendEnrollmentEmails } from "./mail.service.js";
+import { upsertContact } from "./contacts.service.js";
 
 // AXL-ENR-… for a listed program, AXL-REQ-… for a custom course request.
-const newEnrollmentId = (requestType) =>
-  `AXL-${requestType === "custom" ? "REQ" : "ENR"}-${randomInt(10000, 100000)}`;
+const newEnrollmentId = (requestType) => `AXL-${requestType === "custom" ? "REQ" : "ENR"}-${randomInt(10000, 100000)}`;
+
+const COLUMNS = [
+  "request_type", "program", "program_slug", "custom_topic", "custom_details", "batch_type", "name", "guardian_name",
+  "phone", "email", "profile", "organization", "gstin", "ip", "user_agent",
+];
+const FIELDS = [
+  "requestType", "program", "programSlug", "customTopic", "customDetails", "batchType", "name", "guardianName",
+  "phone", "email", "profile", "organization", "gstin", "ip", "userAgent",
+];
 
 /**
- * Saves the enrollment under a fresh ID (retrying on the rare collision), then
- * emails the team and the learner. If email fails, the enrollment is still
- * saved and `emailSent` is false.
+ * Saves the enrollment under a fresh ID (retrying on the rare collision), then emails the
+ * team and the learner. If email fails, the enrollment is still saved and `emailSent` is false.
  */
 export const createEnrollment = async (payload, photo) => {
-  let enrollment;
+  const data = { ...payload, email: String(payload.email || "").trim().toLowerCase(), gstin: String(payload.gstin || "").toUpperCase() };
+  const contactId = await upsertContact({ name: data.name, email: data.email, phone: data.phone, company: data.organization }).catch(
+    (err) => {
+      console.error("[enrollment.service] contact upsert failed:", err.message);
+      return null;
+    }
+  );
 
-  for (let attempt = 0; !enrollment; attempt += 1) {
+  const values = FIELDS.map((f) => String(data[f] ?? ""));
+  const cols = [...COLUMNS, "photo_data", "photo_type", "contact_id", "enrollment_id"];
+  const placeholders = cols.map((_, i) => `$${i + 1}`).join(", ");
+
+  let row;
+  for (let attempt = 0; !row; attempt += 1) {
     try {
-      enrollment = await Enrollment.create({
-        ...payload,
-        photo,
-        enrollmentId: newEnrollmentId(payload.requestType),
-      });
+      const { rows } = await query(`insert into enrollments (${cols.join(", ")}) values (${placeholders}) returning *`, [
+        ...values,
+        photo?.data ?? null,
+        photo?.contentType ?? null,
+        contactId,
+        newEnrollmentId(data.requestType),
+      ]);
+      row = rows[0];
     } catch (err) {
-      if (err.code !== 11000 || attempt >= 4) throw err;
+      if (err.code !== "23505" || !/enrollment_id/.test(err.constraint || "") || attempt >= 4) throw err;
     }
   }
+  const enrollment = toApi(row);
 
   try {
     await sendEnrollmentEmails(enrollment, photo);
@@ -33,28 +57,16 @@ export const createEnrollment = async (payload, photo) => {
     console.error("[enrollment.service] Failed to send email:", err.message);
     enrollment.emailSent = false;
   }
-  await enrollment.save();
+  await query("update enrollments set email_sent = $2 where id = $1", [enrollment.id, enrollment.emailSent]);
 
   return enrollment;
 };
 
-export const listEnrollments = async ({ status, page = 1, limit = 25 } = {}) => {
-  const query = {};
-  if (status) query.status = status;
-
-  const skip = (Math.max(1, page) - 1) * limit;
-
-  const [items, total] = await Promise.all([
-    Enrollment.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit),
-    Enrollment.countDocuments(query),
-  ]);
-
-  return { items, total, page: Number(page), limit: Number(limit) };
-};
-
+/** The learner's photo as { data, contentType }, by public enrollment ID (AXL-ENR-…). */
 export const getEnrollmentPhoto = async (enrollmentId) => {
-  const enrollment = await Enrollment.findOne({ enrollmentId }).select("+photo.data");
-  return enrollment?.photo?.data ? enrollment.photo : null;
+  const { rows } = await query("select photo_data, photo_type from enrollments where enrollment_id = $1", [String(enrollmentId)]);
+  const r = rows[0];
+  return r?.photo_data ? { data: r.photo_data, contentType: r.photo_type } : null;
 };
 
-export default { createEnrollment, listEnrollments, getEnrollmentPhoto };
+export default { createEnrollment, getEnrollmentPhoto };

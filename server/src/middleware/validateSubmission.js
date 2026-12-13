@@ -1,4 +1,4 @@
-import { FORM_TYPES } from "../models/Submission.js";
+import { FORM_TYPES } from "../constants/index.js";
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

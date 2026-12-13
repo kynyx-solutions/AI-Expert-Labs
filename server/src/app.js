@@ -4,49 +4,55 @@ import env from "./config/env.js";
 import routes from "./routes/index.js";
 import sitemapRoutes from "./routes/sitemap.routes.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
+import { blogSitemap } from "./controllers/modules.controller.js";
 
 const app = express();
+
+// Behind one proxy (Vercel), so req.ip is the visitor's address; used to limit failed admin logins.
+app.set("trust proxy", 1);
 
 const allowedOrigins =
   env.frontendUrl === "*"
     ? ["*"]
     : env.frontendUrl.split(",").map((s) => s.trim().toLowerCase());
 
+const corsBase = {
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  exposedHeaders: ["Content-Disposition"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-admin-key"],
+};
+
+function originAllowed(origin, host) {
+  // No Origin header: curl, server-to-server, same-origin GET.
+  if (!origin) return true;
+  const o = origin.toLowerCase();
+  // The website and API share one domain on Vercel (production and previews).
+  if (host && o === `https://${host.toLowerCase()}`) return true;
+  if (env.nodeEnv === "development" || allowedOrigins.includes("*")) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return true;
+  return allowedOrigins.includes(o);
+}
+
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like curl, Postman, server-to-server)
-      if (!origin) return callback(null, true);
-
-      // In development or if wildcard is configured, allow all origins
-      if (env.nodeEnv === "development" || allowedOrigins.includes("*")) {
-        return callback(null, true);
-      }
-
-      // Allow any localhost / 127.0.0.1 port (3000, 3001, 5173, etc.)
-      if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-        return callback(null, true);
-      }
-
-      if (allowedOrigins.includes(origin.toLowerCase())) {
-        return callback(null, true);
-      }
-
-      callback(new Error(`CORS blocked for origin: ${origin}`));
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "x-admin-key"],
+  cors((req, callback) => {
+    const origin = req.header("Origin");
+    if (originAllowed(origin, req.header("x-forwarded-host") || req.header("host"))) {
+      return callback(null, { ...corsBase, origin: true });
+    }
+    callback(new Error(`CORS blocked for origin: ${origin}`));
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (req, res) => {
   res.json({ success: true, message: "AIxperts Labs API is running." });
 });
 
-app.use("/", sitemapRoutes);
+// vercel.json sends /blog-sitemap.xml here with its original path.
+app.get("/blog-sitemap.xml", blogSitemap);
+app.use("/api", sitemapRoutes);
 app.use("/api", routes);
 
 app.use(notFound);

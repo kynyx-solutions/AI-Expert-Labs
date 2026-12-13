@@ -1,5 +1,8 @@
 import { getResendClient } from "../config/mailer.js";
 import env from "../config/env.js";
+import { getNotifications } from "./settings.service.js";
+
+const recipients = (list) => String(list || "").split(",").map((x) => x.trim()).filter(Boolean);
 
 const FORM_TYPE_LABELS = {
   contact: "Contact Form",
@@ -16,7 +19,7 @@ const escapeHtml = (value = "") =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const buildAdminEmail = (submission) => {
+const buildAdminEmail = (submission, mailTo) => {
   const label = FORM_TYPE_LABELS[submission.formType] || "Website Form";
 
   const rows = [
@@ -47,8 +50,8 @@ const buildAdminEmail = (submission) => {
 
   return {
     from: env.mailFrom,
-    to: env.mailTo,
-    replyTo: submission.email,
+    to: recipients(mailTo),
+    replyTo: submission.email || undefined,
     subject: `New ${label} — ${submission.name}`,
     text: `New submission from the website (${label})\n\n${text}`,
     html: `
@@ -103,13 +106,15 @@ const buildUserAutoReplyEmail = (submission) => {
  */
 export const sendSubmissionEmails = async (submission) => {
   const client = getResendClient();
+  const { mailTo, autoReply } = await getNotifications();
+  if (!recipients(mailTo).length) throw new Error("No notification email is set (Settings → Notifications, or MAIL_TO).");
 
-  const { error } = await client.emails.send(buildAdminEmail(submission));
+  const { error } = await client.emails.send(buildAdminEmail(submission, mailTo));
   if (error) {
     throw new Error(error.message || "Failed to send notification email via Resend");
   }
 
-  if (env.sendAutoReply) {
+  if (autoReply) {
     const { error: autoReplyError } = await client.emails.send(
       buildUserAutoReplyEmail(submission)
     );
@@ -177,6 +182,8 @@ const customRequestConfirmation = (enrollment) => ({
  */
 export const sendEnrollmentEmails = async (enrollment, photo) => {
   const client = getResendClient();
+  const { mailTo } = await getNotifications();
+  if (!recipients(mailTo).length) throw new Error("No notification email is set (Settings → Notifications, or MAIL_TO).");
   const isCustom = enrollment.requestType === "custom";
   const heading = isCustom ? "New Custom Course Request" : "New Enrollment";
 
@@ -201,7 +208,7 @@ export const sendEnrollmentEmails = async (enrollment, photo) => {
 
   const { error } = await client.emails.send({
     from: env.mailFrom,
-    to: env.mailTo,
+    to: recipients(mailTo),
     replyTo: enrollment.email,
     subject: isCustom
       ? `${heading} ${enrollment.enrollmentId} — ${enrollment.name}: ${enrollment.customTopic}`
@@ -233,29 +240,22 @@ export const sendEnrollmentEmails = async (enrollment, photo) => {
   }
 };
 
-/** Emails the 6-digit code a learner uses to download their certificates. */
-export const sendCertificateOtpEmail = async (email, code) => {
+/** Sends one plain message from the admin dashboard (Messages module). */
+export const sendPlainEmail = async ({ to, subject, body, replyTo }) => {
   const client = getResendClient();
-
-  const { error } = await client.emails.send({
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;font-size:15px;line-height:1.6;color:#1e293b;">${escapeHtml(
+    body
+  ).replace(/\n/g, "<br/>")}</div>`;
+  const { data, error } = await client.emails.send({
     from: env.mailFrom,
-    to: email,
-    subject: `${code} is your AIxperts Labs certificate code`,
-    text: `Your code to download your AIxperts Labs certificate is ${code}.\n\nIt expires in 10 minutes. If you didn't request it, you can ignore this email.\n\n— AIxperts Labs`,
-    html: `
-      <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;">
-        <h2 style="color:#ea580c;">Your certificate download code</h2>
-        <p style="color:#334155;font-size:15px;line-height:1.6;">Use this code to download your AIxperts Labs certificate:</p>
-        <p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#0f172a;margin:24px 0;">${escapeHtml(code)}</p>
-        <p style="color:#334155;font-size:15px;line-height:1.6;">It expires in 10 minutes. If you didn't request it, you can ignore this email.</p>
-        <p style="color:#94a3b8;font-size:13px;margin-top:32px;">— AIxperts Labs</p>
-      </div>
-    `,
+    to,
+    subject,
+    text: body,
+    html,
+    ...(replyTo && { replyTo }),
   });
-
-  if (error) {
-    throw new Error(error.message || "Failed to send the code via Resend");
-  }
+  if (error) throw new Error(error.message || "Resend could not send the email.");
+  return data?.id;
 };
 
 export default sendSubmissionEmails;

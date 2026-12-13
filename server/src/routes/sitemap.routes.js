@@ -10,6 +10,8 @@ const routes = [
   { path: '/portfolio', changefreq: 'weekly', priority: '0.8' },
   { path: '/corporate', changefreq: 'monthly', priority: '0.8' },
   { path: '/institute', changefreq: 'monthly', priority: '0.8' },
+  { path: '/industries', changefreq: 'monthly', priority: '0.8' },
+  { path: '/internships', changefreq: 'monthly', priority: '0.7' },
   { path: '/school', changefreq: 'monthly', priority: '0.8' },
   { path: '/consultation', changefreq: 'monthly', priority: '0.8' },
   { path: '/hellogini', changefreq: 'monthly', priority: '0.7' },

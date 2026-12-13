@@ -1,171 +1,154 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import CourseCatalogue from "./courseCatalogue";
-import NsicCertification from "./nsicCertification";
-import {
-  CertificatesSection,
-  CtaBand,
-  DarkHero,
-  SectionHeading,
-} from "./academyParts";
-import {
-  categories,
-  courses,
-  coursesIn,
-  curriculumHours,
-  flagship,
-  modules,
-} from "./data/courses";
-
-const trackCount = categories.filter((c) => coursesIn(c.id).length > 0).length;
-
-const stats: [string, string][] = [
-  [String(courses.length), "Programs"],
-  [String(curriculumHours), "Curriculum hours"],
-  [String(trackCount), "Learning tracks"],
-  ["2", "Batch types"],
-];
+import { CertificatesSection } from "./academyParts";
+import { courses, curriculumHours, flagship, modules } from "./data/courses";
+import { tracks } from "./data/tracks";
+import { ButtonLink, CtaBand, GlowIcon, GlowLabel, GlowShell, PageHero, Section, SectionHeader, toneAt } from "./ui";
+import { TrackIcon } from "./trackIcons";
 
 const batchDetails: [string, string][] = [
-  ["Batch types", "Regular (weekday) or Weekend"],
+  ["Batch types", "Regular (weekday) or weekend"],
   ["Duration", "2-day workshops to 15-day programs"],
   ["Levels", "Beginner to leadership"],
   ["Format", "Theory with hands-on practicals"],
   ["Assessment", "Graded performance evaluation"],
-  ["Certificate", "Co-issued by NSIC and AIxperts Labs"],
+  ["Certificate", "Issued by AIxperts Labs, verifiable online"],
 ];
 
 export default function Academy() {
   useEffect(() => {
-    document.title = "AIxperts Academy | AI Certification Programs";
+    document.title = "AIxperts Academy | AI Training for Companies, Institutes and Learners";
   }, []);
 
   return (
-    <div className="bg-white text-slate-900">
-      {/* ================= HERO ================= */}
-      <DarkHero>
-        <div className="grid lg:grid-cols-[3fr_2fr] gap-10 items-end">
-          <div>
-            <p className="text-orange-400 font-semibold text-sm md:text-base tracking-[0.2em] uppercase mb-4">
-              AIxperts Academy
-            </p>
-            <h1 className="text-4xl md:text-6xl font-extrabold leading-tight text-white">
-              {courses.length} certification programs in AI, tech and digital skills.
-            </h1>
-            <p className="mt-6 text-lg md:text-xl text-slate-200 max-w-2xl">
-              Theory with hands-on practicals, regular and weekend batches, and a certificate
-              co-issued by NSIC and AIxperts Labs after your assessment.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {stats.map(([value, label]) => (
-              <div key={label} className="bg-white/5 border border-white/10 rounded-2xl p-5">
-                <p className="text-3xl md:text-4xl font-bold text-orange-400">{value}</p>
-                <p className="text-sm text-slate-300 mt-1">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </DarkHero>
+    <div className="bg-white">
+      <PageHero
+        background={{ kind: "video", src: "/video/institute.mp4", overlay: "bg-[#08134d]/80", glows: true }}
+        eyebrow="AIxperts Academy"
+        title="Practical AI training for industries, companies, institutes and interns."
+        lead="We teach the tools and workflows our own studio uses to build AI for clients. Every program is hands-on, assessed, and ends with work you can use."
+        primary={{ to: "#tracks", label: "Find your track" }}
+        secondary={{ to: "#programs", label: `Browse ${courses.length} programs` }}
+      />
 
-      {/* ================= FLAGSHIP BANNER ================= */}
-      <section className="max-w-7xl mx-auto px-6 pt-12 md:pt-16">
-        <Link
-          to={`/academy/${flagship.slug}`}
-          className="group flex flex-col md:flex-row md:items-center justify-between gap-6 bg-orange-500 hover:bg-orange-600 transition rounded-3xl px-6 py-7 md:px-10 md:py-8 text-white"
-        >
-          <span>
-            <span className="block text-xs font-bold uppercase tracking-[0.2em] text-orange-100">
+      {/* ================= FOUR TRACKS ================= */}
+      <Section id="tracks" className="scroll-mt-20">
+        <SectionHeader
+          eyebrow="Four ways to learn with us"
+          title="Pick the track that fits who you are."
+          intro="Organisations get a program shaped around their people. Students and graduates can join live project work."
+        />
+        <div className="grid md:grid-cols-2 gap-5">
+          {tracks.map((t, i) => (
+            <GlowShell key={t.id} index={i} padding="p-0">
+              <Link to={t.path} className="group/card flex flex-col gap-4 h-full p-8 md:p-10">
+                <div className="flex items-center justify-between gap-4">
+                  <GlowIcon tone={toneAt(i)}>
+                    <TrackIcon id={t.id} />
+                  </GlowIcon>
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover/card:text-ink group-hover/card:translate-x-1 transition" aria-hidden="true" />
+                </div>
+                <GlowLabel tone={toneAt(i)}>{t.name}</GlowLabel>
+                <h3 className="-mt-1 font-display font-semibold text-2xl md:text-[28px] leading-snug tracking-[-0.01em] text-ink">
+                  {t.hero.title}
+                </h3>
+                <p className="text-[15px] leading-relaxed text-slate-600">{t.short}</p>
+              </Link>
+            </GlowShell>
+          ))}
+        </div>
+      </Section>
+
+      {/* ================= FLAGSHIP ================= */}
+      <Section tone="paper">
+        <div className="rounded-[32px] bg-navy p-8 md:p-12 flex flex-wrap gap-8 items-end justify-between">
+          <div className="max-w-[720px]">
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-orange-400 mb-4">
               Flagship · {flagship.hours} hours · {flagship.batchTypes}
-            </span>
-            <span className="block text-2xl md:text-3xl font-bold mt-2 leading-snug">{flagship.title}</span>
-          </span>
-          <span className="flex-shrink-0 self-start md:self-auto bg-slate-900 text-white px-6 py-3 rounded-full font-semibold group-hover:scale-105 transition">
-            View program
-          </span>
-        </Link>
-      </section>
+            </p>
+            <h2 className="font-display font-semibold text-3xl md:text-[40px] leading-[1.1] tracking-[-0.02em] text-slate-50">
+              {flagship.title}
+            </h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-slate-400">
+              From AI fundamentals and prompt engineering to no-code automation, AI agents and a capstone project.
+            </p>
+          </div>
+          <ButtonLink to={`/academy/${flagship.slug}`}>
+            View program <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </ButtonLink>
+        </div>
+      </Section>
 
       {/* ================= CATALOGUE ================= */}
-      <section id="programs" className="scroll-mt-20 max-w-7xl mx-auto px-6 py-12 md:py-16">
-        <SectionHeading eyebrow="Programs" title="Browse programs" />
+      <Section id="programs" className="scroll-mt-20">
+        <SectionHeader
+          eyebrow="Programs"
+          title="Browse every program."
+          intro="Open to individual learners, and available as batches for organisations."
+        />
         <CourseCatalogue />
 
-        <div className="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-slate-900 text-white rounded-3xl p-6 md:p-10">
-          <div>
-            <h3 className="text-2xl md:text-3xl font-bold text-white">Can't find what you want to learn?</h3>
-            <p className="text-slate-300 mt-2 max-w-2xl">
-              Tell us the skill or topic, and our team will plan a course around your goals.
-            </p>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-3xl border border-line bg-paper p-7 md:p-10">
+          <div className="max-w-[620px]">
+            <h3 className="font-display font-semibold text-2xl text-ink">Can't find what you want to learn?</h3>
+            <p className="mt-2 text-slate-600">Tell us the skill or topic, and we will plan a course around your goal.</p>
           </div>
-          <Link
-            to="/enroll?course=custom"
-            className="flex-shrink-0 text-center bg-orange-500 text-white px-8 py-4 rounded-full font-semibold hover:bg-orange-600 transition"
-          >
+          <ButtonLink to="/enroll?course=custom" variant="dark">
             Request a custom course
-          </Link>
+          </ButtonLink>
         </div>
-      </section>
+      </Section>
 
       {/* ================= MASTER CURRICULUM ================= */}
-      <section className="bg-slate-50 py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-[1fr_2fr] gap-10">
+      <Section tone="paper">
+        <div className="grid lg:grid-cols-[1fr_2fr] gap-10 lg:gap-16">
           <div>
-            <SectionHeading
-              eyebrow="Master curriculum"
-              title={`${modules.length} modules, ${curriculumHours} hours.`}
-              intro="The full module bank our programs are built from."
-            />
-            <Link
-              to="/contact"
-              className="inline-block bg-slate-900 text-white px-8 py-4 rounded-full font-semibold hover:scale-105 transition"
-            >
-              Request detailed syllabus
-            </Link>
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-orange-700 mb-5">Master curriculum</p>
+            <h2 className="font-display font-semibold text-[32px] md:text-[44px] leading-[1.1] tracking-[-0.02em] text-ink">
+              {modules.length} modules, {curriculumHours} hours.
+            </h2>
+            <p className="mt-5 text-[17px] leading-relaxed text-slate-600">
+              The module bank every program, and every custom course, is built from.
+            </p>
+            <div className="mt-8">
+              <ButtonLink to="/contact" variant="outline">
+                Request the detailed syllabus
+              </ButtonLink>
+            </div>
           </div>
-          <ol className="grid sm:grid-cols-2 gap-x-8">
-            {modules.map(([title, hours], i) => (
-              <li key={title} className="flex items-baseline gap-3 py-3 border-b border-slate-200">
-                <span className="text-xs font-mono text-slate-400 w-6 flex-shrink-0">{String(i + 1).padStart(2, "0")}</span>
-                <span className="flex-1 text-slate-800">{title}</span>
-                <span className="text-sm font-mono text-slate-500 whitespace-nowrap">{hours} hrs</span>
+          <ul className="grid sm:grid-cols-2 gap-x-10">
+            {modules.map(([title, hours]) => (
+              <li key={title} className="flex items-baseline gap-3 py-3.5 border-b border-line-strong">
+                <span className="flex-1 text-[15px] text-slate-800">{title}</span>
+                <span className="font-mono text-xs text-slate-500 whitespace-nowrap">{hours} hrs</span>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
-      </section>
-
-      {/* ================= NSIC JOINT CERTIFICATION ================= */}
-      <NsicCertification />
+      </Section>
 
       {/* ================= BATCH DETAILS ================= */}
-      <section className="bg-slate-50 py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <SectionHeading eyebrow="How it works" title="Batch details" />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {batchDetails.map(([label, value], i) => (
-              <div
-                key={label}
-                className={`rounded-2xl p-6 border ${
-                  i === batchDetails.length - 1 ? "bg-slate-900 border-slate-900 text-white" : "bg-white border-slate-100"
-                }`}
-              >
-                <p className={`text-sm ${i === batchDetails.length - 1 ? "text-slate-300" : "text-slate-500"}`}>{label}</p>
-                <p className="font-semibold text-lg mt-1">{value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Section>
+        <SectionHeader eyebrow="How programs run" title="Batch details" />
+        <dl className="grid sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-line">
+          {batchDetails.map(([label, value]) => (
+            <div key={label} className="border-r border-b border-line p-6 md:p-7">
+              <dt className="font-mono text-xs uppercase tracking-[0.1em] text-slate-500">{label}</dt>
+              <dd className="mt-2 font-display font-medium text-lg text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
 
-      {/* ================= VERIFY / DOWNLOAD ================= */}
       <CertificatesSection />
 
       <CtaBand
-        title="Not sure which program fits you?"
-        text="Tell us your background and goal, and we'll suggest the right program and the next batch."
+        title="Not sure which program fits?"
+        text="Tell us your background and your goal. We will suggest a program and the next batch."
         primary={{ to: "/enroll", label: "Enroll now" }}
-        secondary={{ to: "/contact", label: "Talk to a counsellor" }}
+        secondary={{ to: "/contact", label: "Talk to us" }}
       />
     </div>
   );

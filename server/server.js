@@ -1,26 +1,13 @@
+// Runs the API as a normal Node server (local development, or any host other than Vercel).
+// On Vercel the same app is served by /api/index.js at the repo root.
 import app from "./src/app.js";
 import env from "./src/config/env.js";
-import connectDB from "./src/config/db.js";
-import { verifyTransporter } from "./src/config/mailer.js";
+import { query } from "./src/config/db.js";
 
-// Open the port first so Render's port scanner detects it immediately.
-// MongoDB / Resend are connected afterward in the background — if either
-// is slow or misconfigured, it no longer delays the port binding.
 app.listen(env.port, "0.0.0.0", () => {
   console.log(`[server] Listening on port ${env.port} (${env.nodeEnv})`);
 });
 
-connectDB().catch((err) => {
-  console.error("[db] Failed to connect:", err.message);
-  console.error(
-    "[db] Check MONGODB_URI, and in Atlas make sure Network Access allows 0.0.0.0/0."
-  );
-});
-
-verifyTransporter().catch((err) => {
-  console.warn(
-    "[mailer] Resend verification failed — check RESEND_API_KEY. " +
-      "The server is still running, but emails will fail until this is fixed."
-  );
-  console.warn("[mailer]", err.message);
-});
+query("select 1")
+  .then(() => console.log("[db] Postgres connected"))
+  .catch((err) => console.error("[db] Could not connect. Check DATABASE_URL:", err.message));

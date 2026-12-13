@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import { submitEnrollment } from "./lib/api";
@@ -67,6 +67,11 @@ export default function Enroll() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [enrollmentId, setEnrollmentId] = useState("");
+  const [emailSent, setEmailSent] = useState(true);
+
+  useEffect(() => {
+    document.title = "Enroll | AIxperts Labs";
+  }, []);
 
   const isCustom = slug === CUSTOM;
   const program = getProgram(slug);
@@ -138,6 +143,8 @@ export default function Enroll() {
 
       const result = await submitEnrollment(form);
       setEnrollmentId(result.enrollmentId);
+      // The API also returns emailSent (false when the confirmation email failed but the enrollment was saved).
+      setEmailSent(result.emailSent !== false);
       setStep(4);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -150,10 +157,10 @@ export default function Enroll() {
   const batch = BATCHES.find((b) => b.id === batchType)!;
 
   return (
-    <section className="bg-slate-50 min-h-screen py-16">
-      <div className="max-w-6xl mx-auto px-6">
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-900">
-          Enroll in a <span className="text-orange-500">Program</span>
+    <section className="bg-slate-50 min-h-screen pt-36 pb-16">
+      <div className="max-w-[1200px] mx-auto px-6 sm:px-8">
+        <h1 className="font-display text-4xl md:text-5xl font-semibold text-ink tracking-[-0.02em]">
+          Enroll in a program.
         </h1>
         <p className="text-lg text-slate-500 mt-3 mb-10">
           Takes about 3 minutes. Our team will confirm your batch, fee and start date on WhatsApp.
@@ -175,8 +182,7 @@ export default function Enroll() {
                       : "border-slate-200 bg-white"
                 }`}
               >
-                <small className="block text-xs font-semibold text-slate-400">STEP 0{i + 1}</small>
-                <b className={`text-sm ${state === "todo" ? "text-slate-400" : "text-slate-900"}`}>{label}</b>
+                <b className={`block text-sm ${state === "todo" ? "text-slate-400" : "text-slate-900"}`}>{label}</b>
               </li>
             );
           })}
@@ -187,7 +193,7 @@ export default function Enroll() {
             {/* ================= STEP 1 ================= */}
             {step === 1 && (
               <>
-                <h2 className="text-2xl font-bold text-slate-900 mb-6">Choose your program and batch</h2>
+                <h2 className="font-display text-2xl font-semibold text-slate-900 mb-6 tracking-[-0.02em]">Choose your program and batch</h2>
 
                 <label className="block font-semibold text-slate-800">
                   Program
@@ -291,7 +297,7 @@ export default function Enroll() {
             {/* ================= STEP 2 ================= */}
             {step === 2 && (
               <>
-                <h2 className="text-2xl font-bold text-slate-900 mb-6">Your details</h2>
+                <h2 className="font-display text-2xl font-semibold text-slate-900 mb-6 tracking-[-0.02em]">Your details</h2>
                 <form onSubmit={handleDetails} className="grid md:grid-cols-2 gap-5">
                   <label className="block font-semibold text-slate-800 text-sm">
                     Full name (as on certificate)
@@ -299,7 +305,7 @@ export default function Enroll() {
                   </label>
                   <label className="block font-semibold text-slate-800 text-sm">
                     WhatsApp number
-                    <input required name="phone" type="tel" pattern="[0-9+ ]{10,14}" autoComplete="tel" value={details.phone} onChange={setField} className={inputCls} />
+                    <input required name="phone" type="tel" pattern="[0-9+ ]{10,14}" title="10 to 14 characters using digits, spaces or +, for example 9876543210 or +919876543210" autoComplete="tel" value={details.phone} onChange={setField} className={inputCls} />
                   </label>
                   <label className="block font-semibold text-slate-800 text-sm">
                     Email
@@ -368,9 +374,9 @@ export default function Enroll() {
             {/* ================= STEP 3 ================= */}
             {step === 3 && (
               <>
-                <h2 className="text-2xl font-bold text-slate-900 mb-6">Review and submit</h2>
+                <h2 className="font-display text-2xl font-semibold text-slate-900 mb-6 tracking-[-0.02em]">Review and submit</h2>
                 <div className="bg-slate-50 rounded-2xl p-5 space-y-1">
-                  <p className="font-bold text-slate-900">{isCustom ? `Custom course: ${summary.title}` : summary.title}</p>
+                  <p className="font-semibold text-slate-900">{isCustom ? `Custom course: ${summary.title}` : summary.title}</p>
                   <p className="text-sm text-slate-500">{batch.label} ({batch.detail}) · {summary.duration}</p>
                   {isCustom && customDetails.trim() && (
                     <p className="text-sm text-slate-600 pt-2 whitespace-pre-line">{customDetails.trim()}</p>
@@ -416,26 +422,37 @@ export default function Enroll() {
             {step === 4 && (
               <div>
                 <CheckCircle2 className="w-14 h-14 text-green-500" />
-                <h2 className="text-3xl font-bold text-slate-900 mt-4">
-                  {isCustom ? "Request received. We'll plan it with you!" : "You're enrolled. See you in class!"}
+                <h2 className="font-display text-3xl font-semibold text-slate-900 mt-4 tracking-[-0.02em]">
+                  {isCustom ? "Request received. We'll plan it with you!" : "Enrollment received"}
                 </h2>
+                {!isCustom && (
+                  <p className="text-lg text-slate-600 mt-2">We'll confirm your batch and fee on WhatsApp.</p>
+                )}
                 <p className="text-slate-500 mt-2">
                   {isCustom ? "Request ID" : "Enrollment ID"} <b className="font-mono text-slate-900">{enrollmentId}</b> ·{" "}
                   {summary.title}
                 </p>
                 {isCustom ? (
-                  <ol className="list-decimal pl-5 mt-6 space-y-2 text-slate-600">
-                    <li>A confirmation with your request ID has been sent to {details.email}.</li>
+                  <ul className="list-disc marker:text-orange-500 pl-5 mt-6 space-y-2 text-slate-600">
+                    <li>
+                      {emailSent
+                        ? `A confirmation with your request ID has been sent to ${details.email}.`
+                        : "We couldn't send the confirmation email, but your enrollment is saved."}
+                    </li>
                     <li>Our team will review what you want to learn and design a course around your goals.</li>
                     <li>We'll contact you on WhatsApp with the proposed plan, schedule and fee.</li>
-                  </ol>
+                  </ul>
                 ) : (
-                  <ol className="list-decimal pl-5 mt-6 space-y-2 text-slate-600">
-                    <li>A confirmation with your enrollment ID has been sent to {details.email}.</li>
+                  <ul className="list-disc marker:text-orange-500 pl-5 mt-6 space-y-2 text-slate-600">
+                    <li>
+                      {emailSent
+                        ? `A confirmation with your enrollment ID has been sent to ${details.email}.`
+                        : "We couldn't send the confirmation email, but your enrollment is saved."}
+                    </li>
                     <li>Our team will contact you on WhatsApp with the batch start date, fee and payment details.</li>
                     <li>Your seat is confirmed once payment is complete.</li>
                     <li>On day 1, bring a photo ID, a notebook and your phone.</li>
-                  </ol>
+                  </ul>
                 )}
                 <div className="flex flex-wrap gap-3 mt-8">
                   <Link to="/academy" className="bg-orange-500 text-white px-8 py-4 rounded-xl font-semibold hover:bg-orange-600 transition">
@@ -448,11 +465,11 @@ export default function Enroll() {
           </div>
 
           {/* ================= SUMMARY ================= */}
-          <aside className="bg-gradient-to-br from-[#0b1d6d] via-[#102c96] to-[#08134d] text-white rounded-3xl p-6 shadow-xl space-y-4 lg:sticky lg:top-28">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
+          <aside className="bg-navy text-white rounded-3xl p-6 shadow-xl space-y-4 lg:sticky lg:top-28">
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-orange-400">
               {isCustom ? "Request summary" : "Enrollment summary"}
             </span>
-            <p className="font-bold text-lg leading-snug break-words">{summary.title}</p>
+            <p className="font-semibold text-lg leading-snug break-words">{summary.title}</p>
             <p className="text-sm text-slate-300">{summary.category}</p>
             <div className="border-t border-white/10 pt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-4">
@@ -469,10 +486,10 @@ export default function Enroll() {
               </div>
               <div className="flex justify-between gap-4">
                 <span className="text-slate-300">Certificate</span>
-                <span className="text-orange-400 font-semibold">Included</span>
+                <span className="text-orange-400 font-semibold">{isCustom || !program ? "To be confirmed" : "Included"}</span>
               </div>
             </div>
-            <div className="border-t border-white/10 pt-4 flex justify-between gap-4 font-bold">
+            <div className="border-t border-white/10 pt-4 flex justify-between gap-4 font-semibold">
               <span>Program fee</span>
               <span className="text-right text-slate-300 font-normal text-sm">Shared by our team</span>
             </div>

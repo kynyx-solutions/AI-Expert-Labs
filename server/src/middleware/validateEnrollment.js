@@ -1,4 +1,4 @@
-import { BATCH_TYPES, PROFILES } from "../models/Enrollment.js";
+import { BATCH_TYPES, PROFILES } from "../constants/index.js";
 import { EMAIL_REGEX } from "./validateSubmission.js";
 
 const PHONE_REGEX = /^[0-9+ ]{10,14}$/;

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { GlowLabel, GlowShell, toneAt } from "./ui";
 import {
   categories,
   courses,
@@ -16,8 +16,8 @@ const INITIAL_VISIBLE = 9;
 const tabCls = (active: boolean) =>
   `flex-shrink-0 whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-semibold border transition ${
     active
-      ? "bg-orange-500 border-orange-500 text-white shadow-lg"
-      : "bg-white border-slate-200 text-slate-600 hover:border-orange-400 hover:text-orange-500"
+      ? "bg-navy border-ink text-white"
+      : "bg-white border-line text-slate-600 hover:border-slate-900 hover:text-slate-900"
   }`;
 
 /** Filterable grid of every course, by category and level. Each card links to its program page. */
@@ -90,47 +90,45 @@ export default function CourseCatalogue() {
         Showing {list.length} of {courses.length} programs
       </p>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {visible.map((c) => (
-          <motion.article
-            key={c.slug}
-            whileHover={{ y: -6 }}
-            className="bg-white rounded-3xl p-6 shadow hover:shadow-2xl border border-slate-100 transition flex flex-col"
-          >
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {visible.map((c, i) => (
+          <GlowShell key={c.slug} index={i} padding="p-6">
+            <article className="flex flex-col h-full">
             <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="min-w-0 truncate text-xs font-bold uppercase tracking-wider text-orange-500">
-                {getCategory(c.cat).title}
+              <span className="min-w-0 truncate">
+                <GlowLabel tone={toneAt(i)}>{getCategory(c.cat).title}</GlowLabel>
               </span>
               <span className="text-xs font-semibold bg-slate-900 text-white px-3 py-1 rounded-full flex-shrink-0">
                 {c.level}
               </span>
             </div>
 
-            <h3 className="font-bold text-xl text-slate-900 mb-2">
-              <Link to={`/academy/${c.slug}`} className="hover:text-orange-500 transition">
+            <h3 className="font-display font-semibold text-xl text-ink mb-2 tracking-[-0.01em]">
+              <Link to={`/academy/${c.slug}`} className="hover:text-orange-700 transition">
                 {c.title}
               </Link>
             </h3>
-            <p className="text-slate-500 mb-5 flex-1">{c.blurb}</p>
+            <p className="text-slate-600 mb-5 flex-1">{c.blurb}</p>
 
             <div className="flex flex-wrap gap-2 mb-5 text-xs font-semibold">
-              <span className="bg-orange-50 text-orange-600 px-3 py-1 rounded-full">{c.duration}</span>
-              <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Regular / Weekend</span>
-              <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Certificate</span>
+              <span className="bg-white/80 border border-slate-900/10 text-ink px-3 py-1 rounded-full">{c.duration}</span>
+              <span className="bg-white/80 border border-slate-900/10 text-slate-600 px-3 py-1 rounded-full">Regular / Weekend</span>
+              <span className="bg-white/80 border border-slate-900/10 text-slate-600 px-3 py-1 rounded-full">Certificate</span>
             </div>
 
             <div className="flex items-center justify-between gap-3">
               <Link
                 to={`/academy/${c.slug}`}
-                className="bg-orange-500 text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-orange-600 transition"
+                className="border border-slate-900/15 bg-white/70 text-ink px-5 py-2.5 rounded-full text-sm font-semibold hover:border-ink hover:bg-white transition"
               >
                 View program
               </Link>
-              <Link to={`/enroll?course=${c.slug}`} className="text-orange-500 text-sm font-semibold">
+              <Link to={`/enroll?course=${c.slug}`} className="text-orange-700 text-sm font-semibold hover:text-orange-600 transition">
                 Enroll →
               </Link>
             </div>
-          </motion.article>
+            </article>
+          </GlowShell>
         ))}
       </div>
 
@@ -139,7 +137,7 @@ export default function CourseCatalogue() {
           <button
             type="button"
             onClick={toggleShowAll}
-            className="px-8 py-3 rounded-full font-semibold border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition"
+            className="px-8 py-3 rounded-full font-semibold border border-line-strong text-ink hover:border-ink hover:bg-paper transition"
           >
             {showAll ? "Show fewer programs" : `Show all ${list.length} programs`}
           </button>

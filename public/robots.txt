@@ -1,6 +1,8 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
+Disallow: /admin
 
 # Sitemap Index
 Sitemap: https://aixpertslabs.com/sitemap.xml
+Sitemap: https://aixpertslabs.com/blog-sitemap.xml

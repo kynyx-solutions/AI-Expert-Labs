@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const required = ["MONGODB_URI", "RESEND_API_KEY", "MAIL_TO"];
+const required = ["DATABASE_URL", "RESEND_API_KEY", "MAIL_TO"];
 
 const missing = required.filter((key) => !process.env[key]);
 
@@ -22,7 +22,11 @@ export const env = {
   port: process.env.PORT || 5000,
   nodeEnv: process.env.NODE_ENV || "development",
 
-  mongodbUri: process.env.MONGODB_URI || "",
+  // Supabase Postgres connection string (Project settings → Database → Connection string → Transaction pooler).
+  databaseUrl: process.env.DATABASE_URL || "",
+
+  // True on Vercel, where each request may start a fresh function instance.
+  isServerless: Boolean(process.env.VERCEL),
 
   frontendUrl,
 
@@ -41,11 +45,11 @@ export const env = {
 
   adminApiKey: process.env.ADMIN_API_KEY || "",
 
-  // Signs the short-lived token that lets a learner download their certificate PDFs after OTP.
-  certSessionSecret: process.env.CERT_SESSION_SECRET || "",
-
-  // Local testing only: OTPs are returned in the API response instead of emailed.
-  otpDevMode: process.env.OTP_DEV_MODE === "true",
+  // Admin dashboard login (one account). The session secret signs login tokens.
+  adminEmail: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
+  adminPassword: process.env.ADMIN_PASSWORD || "",
+  adminSessionSecret: process.env.ADMIN_SESSION_SECRET || "",
+  adminSessionHours: Number(process.env.ADMIN_SESSION_HOURS) || 12,
 };
 
 export default env;

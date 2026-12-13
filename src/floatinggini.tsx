@@ -5,6 +5,7 @@ const FloatingGini = () => {
   return (
     <Link
       to="/hellogini"
+      aria-label="Ask HelloGini"
       className="fixed bottom-10 right-6 z-[9999] p-2 hover:scale-110 transition-all duration-300"
     >
       <img

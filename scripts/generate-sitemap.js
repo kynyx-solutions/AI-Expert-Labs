@@ -48,6 +48,18 @@ const routes = [
     title: 'AI Courses for Colleges & Institutes - AIxperts Labs',
   },
   {
+    path: '/industries',
+    changefreq: 'monthly',
+    priority: '0.8',
+    title: 'Industry AI Programs - AIxperts Labs',
+  },
+  {
+    path: '/internships',
+    changefreq: 'monthly',
+    priority: '0.7',
+    title: 'Internships - AIxperts Labs',
+  },
+  {
     path: '/academy',
     changefreq: 'weekly',
     priority: '0.9',
@@ -144,9 +156,11 @@ export function generateRobotsTxt(baseUrl = normalizedBaseUrl) {
   return `# https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
+Disallow: /admin
 
 # Sitemap Index
 Sitemap: ${baseUrl}/sitemap.xml
+Sitemap: ${baseUrl}/blog-sitemap.xml
 `;
 }
 

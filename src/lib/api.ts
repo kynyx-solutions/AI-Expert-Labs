@@ -11,7 +11,8 @@ export interface SubmissionPayload {
   source?: string;
 }
 
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+// Same origin by default: the API is served under /api by Vercel and by the Vite dev server.
+const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export async function submitForm(payload: SubmissionPayload) {
   const res = await fetch(`${API_URL}/api/submissions`, {
@@ -30,7 +31,7 @@ export async function submitForm(payload: SubmissionPayload) {
 }
 
 /** Submits the /enroll form (multipart, so it can carry the photo). Returns the new enrollment ID. */
-export async function submitEnrollment(form: FormData): Promise<{ enrollmentId: string }> {
+export async function submitEnrollment(form: FormData): Promise<{ enrollmentId: string; emailSent?: boolean }> {
   const res = await fetch(`${API_URL}/api/enrollments`, { method: "POST", body: form });
 
   const data = await res.json().catch(() => ({}));
@@ -69,51 +70,4 @@ export async function verifyCertificate(id: string): Promise<VerifiedCertificate
   }
 
   return data.data;
-}
-
-async function postJson(path: string, body: unknown) {
-  const res = await fetch(`${API_URL}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-
-  const data = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    throw new Error(data?.message || "Something went wrong. Please try again.");
-  }
-
-  return data;
-}
-
-/** Emails a 6-digit download code. `devOtp` is only present when the server runs with OTP_DEV_MODE. */
-export async function sendCertificateOtp(email: string): Promise<{ devOtp?: string }> {
-  return postJson("/api/certificates/otp/send", { email });
-}
-
-export async function verifyCertificateOtp(
-  email: string,
-  otp: string
-): Promise<{ certificates: VerifiedCertificate[]; token: string }> {
-  const data = await postJson("/api/certificates/otp/verify", { email, otp });
-  return data.data;
-}
-
-export async function downloadCertificatePdf(id: string, token: string) {
-  const res = await fetch(`${API_URL}/api/certificates/download?id=${encodeURIComponent(id)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data?.message || "Download failed. Please try again.");
-  }
-
-  const url = URL.createObjectURL(await res.blob());
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `AIxperts-Labs-Certificate-${id.replace(/\//g, "-")}.pdf`;
-  link.click();
-  URL.revokeObjectURL(url);
 }

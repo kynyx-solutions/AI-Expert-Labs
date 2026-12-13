@@ -1,14 +1,28 @@
-import React, { useState } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
 import { submitForm } from "./lib/api";
+import { PageHero, Section, Eyebrow, CheckList, inputCls } from "./ui";
+
+const EMPTY = { name: "", email: "", company: "", message: "" };
+
+const coverage = [
+  "Your goal and the tools you use today",
+  "Where AI or custom software fits, and where it doesn't",
+  "A rough approach we would take",
+  "Timeline and a cost range",
+  "Clear next steps, whether or not you work with us",
+];
 
 const Consultation: React.FC = () => {
-  const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
+  const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  useEffect(() => {
+    document.title = "Free Consultation | AIxperts Labs";
+    window.scrollTo(0, 0);
+  }, []);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
@@ -29,105 +43,134 @@ const Consultation: React.FC = () => {
         source: "consultation-page",
       });
       setStatus("sent");
-      setForm({ name: "", email: "", company: "", message: "" });
+      setForm(EMPTY);
     } catch (err) {
       console.error("EMAIL ERROR:", err);
       setStatus("error");
     }
   };
 
+  const labelCls = "block text-sm font-medium text-slate-800 mb-2";
+
   return (
-    <div className="bg-white text-slate-900 pt-28 pb-20 px-6">
-      
-      <div className="max-w-5xl mx-auto text-center">
-        <h1 className="text-5xl font-bold mb-6">
-          Free <span className="text-orange-600">AI Consultation</span>
-        </h1>
+    <div className="bg-white">
+      <PageHero
+        background={{ kind: "video", src: "/video/service.mp4", overlay: "bg-black/70" }}
+        eyebrow="Free consultation"
+        title="Book a 30-minute call with an engineer."
+        lead="Tell us a little about what you want to build or improve. We will come back within one working day to set a time."
+      />
 
-        <p className="text-lg text-slate-500 mb-12">
-          Get expert guidance to transform your business with AI.
-        </p>
-      </div>
-
-      {/* BENEFITS */}
-      <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-8 mb-16">
-        {[
-          "AI Strategy Planning",
-          "Automation Opportunities",
-          "Cost Optimization",
-          "Custom AI Solutions",
-          "Workflow Analysis",
-          "Future Roadmap"
-        ].map((item: string, i: number) => (
-          <div key={i} className="p-6 rounded-2xl border shadow-sm hover:shadow-lg transition">
-            <CheckCircle2 className="text-orange-600 mb-4" />
-            <p className="font-semibold">{item}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* FORM */}
-      <div className="max-w-3xl mx-auto bg-slate-50 p-10 rounded-3xl border shadow-lg">
-        <h2 className="text-2xl font-bold mb-6 text-center">
-          Book Your Free Session
-        </h2>
-
-        {status === "sent" ? (
-          <p className="text-center text-emerald-600 font-semibold py-8">
-            Thanks! We've received your request and will reach out shortly. ✓
-          </p>
-        ) : (
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <input
-              type="text"
-              name="name"
-              placeholder="Full Name"
-              value={form.name}
-              onChange={handleChange}
-              required
-              className="w-full px-5 py-4 rounded-xl border"
-            />
-            <input
-              type="email"
-              name="email"
-              placeholder="Email Address"
-              value={form.email}
-              onChange={handleChange}
-              required
-              className="w-full px-5 py-4 rounded-xl border"
-            />
-            <input
-              type="text"
-              name="company"
-              placeholder="Company / Project"
-              value={form.company}
-              onChange={handleChange}
-              className="w-full px-5 py-4 rounded-xl border"
-            />
-            <textarea
-              name="message"
-              placeholder="Tell us..."
-              rows={4}
-              value={form.message}
-              onChange={handleChange}
-              className="w-full px-5 py-4 rounded-xl border"
-            />
-
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="w-full bg-orange-600 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {status === "sending" ? "Sending..." : "Submit"} <ArrowRight className="w-5 h-5" />
-            </button>
-
-            {status === "error" && (
-              <p className="text-red-500 text-sm text-center">Failed to send. Please try again.</p>
+      <Section tone="paper">
+        <div className="grid lg:grid-cols-[1.35fr_1fr] gap-10 lg:gap-14 items-start">
+          <div className="min-w-0">
+            {status === "sent" ? (
+              <div className="rounded-3xl border border-line bg-white p-8 md:p-10" role="status">
+                <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+                  <Check className="w-6 h-6" aria-hidden="true" />
+                </span>
+                <h2 className="font-display font-semibold text-2xl text-ink">Thanks, we have your request.</h2>
+                <p className="mt-2 text-slate-600">We will email you within one working day to find a time.</p>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-3xl border border-line bg-white p-6 sm:p-8 md:p-9 grid sm:grid-cols-2 gap-5"
+              >
+                <div>
+                  <label htmlFor="consult-name" className={labelCls}>
+                    Full name<span className="text-orange-600"> *</span>
+                  </label>
+                  <input
+                    id="consult-name"
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Your name"
+                    value={form.name}
+                    onChange={handleChange}
+                    required
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="consult-email" className={labelCls}>
+                    Work email<span className="text-orange-600"> *</span>
+                  </label>
+                  <input
+                    id="consult-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                    className={inputCls}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="consult-company" className={labelCls}>
+                    Company or project
+                  </label>
+                  <input
+                    id="consult-company"
+                    type="text"
+                    name="company"
+                    autoComplete="organization"
+                    value={form.company}
+                    onChange={handleChange}
+                    className={inputCls}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="consult-message" className={labelCls}>
+                    What would you like to build or improve?
+                  </label>
+                  <textarea
+                    id="consult-message"
+                    name="message"
+                    rows={5}
+                    placeholder="A sentence or two is enough."
+                    value={form.message}
+                    onChange={handleChange}
+                    className={inputCls}
+                  />
+                </div>
+                <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
+                  <button
+                    type="submit"
+                    disabled={status === "sending"}
+                    className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-7 py-3 text-[15px] font-semibold text-white hover:bg-orange-600 transition disabled:opacity-60"
+                  >
+                    {status === "sending" ? "Sending..." : "Request a call"}
+                    {status !== "sending" && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
+                  </button>
+                  {status === "error" && (
+                    <p role="alert" className="text-sm text-red-600">
+                      Your request could not be sent. Please try again.
+                    </p>
+                  )}
+                </div>
+              </form>
             )}
-          </form>
-        )}
-      </div>
+          </div>
 
+          <aside className="min-w-0 space-y-6">
+            <div className="rounded-3xl border border-line bg-white p-7 md:p-8">
+              <Eyebrow>What we cover in the call</Eyebrow>
+              <CheckList items={coverage} />
+            </div>
+            <div className="rounded-3xl border border-line bg-white p-7 md:p-8">
+              <h3 className="font-display font-semibold text-xl text-ink">No obligation</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+                The call is free and there is no commitment. If we are not the right fit, we will say so and point you
+                somewhere better.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </Section>
     </div>
   );
 };

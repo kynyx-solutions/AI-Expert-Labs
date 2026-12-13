@@ -1,8 +1,4 @@
-import {
-  createEnrollment,
-  getEnrollmentPhoto,
-  listEnrollments,
-} from "../services/enrollment.service.js";
+import { createEnrollment } from "../services/enrollment.service.js";
 
 export const create = async (req, res, next) => {
   try {
@@ -51,32 +47,4 @@ export const create = async (req, res, next) => {
   }
 };
 
-export const list = async (req, res, next) => {
-  try {
-    const { status, page, limit } = req.query;
-    const result = await listEnrollments({
-      status,
-      page: page ? Number(page) : undefined,
-      limit: limit ? Number(limit) : undefined,
-    });
-
-    res.json({ success: true, ...result });
-  } catch (err) {
-    next(err);
-  }
-};
-
-export const photo = async (req, res, next) => {
-  try {
-    const found = await getEnrollmentPhoto(req.params.enrollmentId);
-    if (!found) return res.status(404).json({ success: false, message: "No photo for this enrollment." });
-
-    res.setHeader("Content-Type", found.contentType);
-    res.setHeader("Cache-Control", "private, no-store");
-    res.send(found.data);
-  } catch (err) {
-    next(err);
-  }
-};
-
-export default { create, list, photo };
+export default { create };

@@ -1,4 +1,4 @@
-import { createSubmission, listSubmissions } from "../services/submission.service.js";
+import { createSubmission } from "../services/submission.service.js";
 
 export const create = async (req, res, next) => {
   try {
@@ -23,7 +23,7 @@ export const create = async (req, res, next) => {
         ? "Thanks! Your message has been sent."
         : "Your message was saved, but the notification email could not be sent. Our team will still follow up.",
       data: {
-        id: submission._id,
+        id: submission.id,
         formType: submission.formType,
         emailSent: submission.emailSent,
         createdAt: submission.createdAt,
@@ -34,19 +34,4 @@ export const create = async (req, res, next) => {
   }
 };
 
-export const list = async (req, res, next) => {
-  try {
-    const { formType, page, limit } = req.query;
-    const result = await listSubmissions({
-      formType,
-      page: page ? Number(page) : undefined,
-      limit: limit ? Number(limit) : undefined,
-    });
-
-    res.json({ success: true, ...result });
-  } catch (err) {
-    next(err);
-  }
-};
-
-export default { create, list };
+export default { create };

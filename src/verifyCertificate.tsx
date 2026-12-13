@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, ShieldCheck, XCircle } from "lucide-react";
 import { verifyCertificate, type VerifiedCertificate } from "./lib/api";
 
@@ -55,7 +55,7 @@ export default function VerifyCertificate() {
         ["Training period", cert.fromDate && cert.toDate ? `${formatDate(cert.fromDate)} – ${formatDate(cert.toDate)}` : ""],
         ["Grade", cert.grade ?? ""],
         ["Conduct", cert.conduct ?? ""],
-        ["NSIC S. No.", cert.serialNo],
+        ["Serial No.", cert.serialNo],
         ["Issued on", formatDate(cert.issuedAt)],
       ].filter(([, value]) => value) as [string, string][]
     : [];
@@ -63,11 +63,11 @@ export default function VerifyCertificate() {
   return (
     <div id="verify-certificate" className="scroll-mt-28 h-full bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
       <div className="flex items-start gap-4 mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center flex-shrink-0">
+        <div className="w-12 h-12 rounded-2xl bg-navy text-white flex items-center justify-center flex-shrink-0">
           <ShieldCheck className="w-6 h-6" />
         </div>
         <div>
-          <h3 className="text-2xl font-bold">Verify a certificate</h3>
+          <h3 className="font-display text-2xl font-semibold tracking-[-0.01em]">Verify a certificate</h3>
           <p className="text-slate-500 mt-1">
             For employers and institutions. Enter the certificate ID printed at the foot of the certificate.
           </p>
@@ -83,7 +83,7 @@ export default function VerifyCertificate() {
             id="cert-id"
             value={id}
             onChange={(e) => setId(e.target.value)}
-            placeholder="AXL/2026/0001"
+            placeholder={`AXL/${new Date().getFullYear()}/0001`}
             className="flex-1 min-w-0 border border-slate-300 rounded-xl px-4 py-3 font-mono text-lg focus:outline-none focus:border-orange-500"
           />
           <button
@@ -107,9 +107,9 @@ export default function VerifyCertificate() {
 
       {state === "valid" && cert && (
         <div role="status" className="mt-6 rounded-2xl border-2 border-green-500 overflow-hidden">
-          <div className="flex items-center gap-3 bg-green-50 px-5 py-3 font-bold text-green-800">
+          <div className="flex items-center gap-3 bg-green-50 px-5 py-3 font-semibold text-green-800">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-            Valid certificate issued by NSIC and AIxperts Labs
+            Valid certificate issued by AIxperts Labs
           </div>
           <dl className="grid sm:grid-cols-2 gap-4 p-5">
             {details.map(([label, value]) => (
@@ -126,9 +126,13 @@ export default function VerifyCertificate() {
         <div role="alert" className="mt-6 flex gap-3 items-start rounded-2xl border-2 border-red-500 p-5">
           <XCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-red-800">This certificate has been revoked</p>
+            <p className="font-semibold text-red-800">This certificate has been revoked</p>
             <p className="text-slate-500 text-sm mt-1">
-              Certificate {cert?.certificateId} is no longer valid. Contact us for details.
+              Certificate {cert?.certificateId} is no longer valid.{" "}
+              <Link to="/contact" className="text-orange-500 font-semibold underline hover:text-orange-600">
+                Contact us
+              </Link>{" "}
+              for details.
             </p>
           </div>
         </div>
@@ -138,10 +142,13 @@ export default function VerifyCertificate() {
         <div role="alert" className="mt-6 flex gap-3 items-start rounded-2xl border-2 border-red-500 p-5">
           <XCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-red-800">No certificate found with this ID</p>
+            <p className="font-semibold text-red-800">No certificate found with this ID</p>
             <p className="text-slate-500 text-sm mt-1">
-              Check the ID for typing errors. If you believe this certificate is genuine,
-              contact us with a copy and we'll confirm it.
+              Check the ID for typing errors. If you believe this certificate is genuine,{" "}
+              <Link to="/contact" className="text-orange-500 font-semibold underline hover:text-orange-600">
+                contact us
+              </Link>{" "}
+              with a copy and we'll confirm it.
             </p>
           </div>
         </div>

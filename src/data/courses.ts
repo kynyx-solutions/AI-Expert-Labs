@@ -116,7 +116,7 @@ export const flagship = {
     "Confidence using leading AI tools for everyday work",
     "A working business automation you built yourself",
     "A capstone project to show employers or clients",
-    "A certificate co-issued by NSIC and AIxperts Labs",
+    "An AIxperts Labs certificate with a unique, verifiable ID",
   ],
   topics: [
     ["AI Fundamentals", "What AI and GenAI are, how they work, and where they help."],

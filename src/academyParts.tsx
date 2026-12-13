@@ -1,7 +1,8 @@
+import { motion } from "motion/react";
+import { HeroBackdrop } from "./ui";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import VerifyCertificate from "./verifyCertificate";
-import DownloadCertificate from "./downloadCertificate";
 
 /** Shared pieces for the /academy page and the program pages. */
 
@@ -17,25 +18,28 @@ export function SectionHeading({
   center?: boolean;
 }) {
   return (
-    <div className={`mb-10 md:mb-12 ${center ? "text-center" : ""}`}>
+    <div className={`mb-8 md:mb-10 ${center ? "text-center" : ""}`}>
       {eyebrow && (
-        <p className="text-orange-500 font-semibold text-sm md:text-base tracking-[0.2em] uppercase mb-4">{eyebrow}</p>
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-orange-700 mb-5">{eyebrow}</p>
       )}
-      <h2 className="text-3xl md:text-5xl font-bold leading-tight">{title}</h2>
+      <h2 className="font-display font-semibold text-[32px] md:text-[44px] leading-[1.1] tracking-[-0.02em] text-ink">{title}</h2>
       {intro && (
-        <p className={`mt-5 text-lg md:text-xl text-slate-500 max-w-3xl ${center ? "mx-auto" : ""}`}>{intro}</p>
+        <p className={`mt-5 text-[17px] leading-relaxed text-slate-600 max-w-3xl ${center ? "mx-auto" : ""}`}>{intro}</p>
       )}
     </div>
   );
 }
 
-/** Dark navy hero used at the top of the academy and program pages. */
+/** Dark hero used at the top of the academy and program pages. */
 export function DarkHero({ children }: { children: ReactNode }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#0b1d6d] via-[#102c96] to-[#08134d] text-white">
-      <div className="absolute top-[-150px] left-[-150px] w-[500px] h-[500px] bg-orange-500/20 blur-[120px]" />
-      <div className="absolute bottom-[-150px] right-[-150px] w-[500px] h-[500px] bg-blue-400/20 blur-[120px]" />
-      <div className="relative max-w-7xl mx-auto px-6 py-12 md:py-16">{children}</div>
+    <section data-hero className="relative overflow-hidden bg-navy text-white pt-20 min-h-[100svh] flex items-center">
+      <HeroBackdrop bg={{ kind: "video", src: "/video/ai.mp4", overlay: "bg-[#08134d]/80", glows: true }} />
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full max-w-[1200px] mx-auto px-6 sm:px-8 py-14 md:py-20">{children}</motion.div>
     </section>
   );
 }
@@ -61,9 +65,9 @@ export function Breadcrumb({ items }: { items: { label: string; to?: string }[] 
 
 export function StatBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4">
-      <p className="text-xs uppercase tracking-widest text-slate-300">{label}</p>
-      <p className="font-bold text-lg mt-1">{value}</p>
+    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl px-5 py-4">
+      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-500">{label}</p>
+      <p className="font-semibold text-lg mt-1">{value}</p>
     </div>
   );
 }
@@ -81,15 +85,17 @@ export function CtaBand({
 }) {
   return (
     <section className="py-12 md:py-16">
-      <div className="max-w-6xl mx-4 md:mx-auto text-center bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500 text-white p-10 md:p-16 rounded-4xl">
-        <h2 className="text-3xl md:text-5xl font-bold text-white">{title}</h2>
-        <p className="mt-4 text-lg text-white/90 max-w-2xl mx-auto">{text}</p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-          <Link to={primary.to} className="bg-white text-slate-900 px-8 py-4 rounded-full font-semibold hover:scale-105 transition">
+      <div className="max-w-[1200px] mx-6 sm:mx-8 xl:mx-auto bg-navy text-white px-8 py-12 md:px-14 md:py-16 rounded-[32px] flex flex-wrap gap-8 items-center justify-between">
+        <div className="max-w-[640px]">
+          <h2 className="font-display font-semibold text-3xl md:text-[40px] leading-[1.1] tracking-[-0.02em] text-slate-50">{title}</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-slate-400">{text}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link to={primary.to} className="bg-orange-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-orange-600 transition">
             {primary.label}
           </Link>
           {secondary && (
-            <Link to={secondary.to} className="border border-white/60 text-white px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition">
+            <Link to={secondary.to} className="border border-white/25 text-white px-6 py-3 rounded-full font-semibold hover:border-white/60 transition">
               {secondary.label}
             </Link>
           )}
@@ -99,25 +105,19 @@ export function CtaBand({
   );
 }
 
-/** Verify a certificate (public) and download your own (email OTP), side by side. */
+/** Public certificate verification by ID. */
 export function CertificatesSection() {
   return (
     <section id="certificates" className="py-12 md:py-16 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-[1200px] mx-auto px-6 sm:px-8">
         <SectionHeading
           center
           eyebrow="Certificates"
-          title={
-            <>
-              Verify or <span className="text-orange-500">Download</span>
-            </>
-          }
-          intro="Every certificate carries a unique certificate ID, so anyone can check it in seconds."
+          title="Every certificate can be checked online."
+          intro="Each certificate carries a unique ID, so employers and institutions can confirm it in seconds."
         />
-        {/* items-stretch keeps both cards the same height, even when one shows a result */}
-        <div className="grid lg:grid-cols-2 gap-8 items-stretch">
+        <div className="max-w-[640px] mx-auto">
           <VerifyCertificate />
-          <DownloadCertificate />
         </div>
       </div>
     </section>

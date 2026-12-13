@@ -1,6 +1,8 @@
+import { FaXTwitter } from "react-icons/fa6";
+
 const FloatingSocials = () => {
   return (
-    <div className="fixed right-4 top-1/2 -translate-y-1/2 z-[9999] flex flex-col items-center gap-5">
+    <div className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-[9999] flex-col items-center gap-5">
 
       {/* INSTAGRAM */}
       <a
@@ -37,13 +39,9 @@ const FloatingSocials = () => {
         rel="noopener noreferrer"
         aria-label="X (Twitter)"
       >
-        <div className="p-1 rounded-md bg-white/20 backdrop-blur-sm">
-          <img 
-            src="https://upload.wikimedia.org/wikipedia/commons/5/57/X_logo_2023_%28white%29.png"
-            alt="X"
-            className="w-6 h-6 hover:scale-125 transition duration-300 drop-shadow-[0_0_4px_rgba(0,0,0,0.8)]"
-          />
-        </div>
+        <span className="w-6 h-6 rounded-md bg-black ring-1 ring-white/40 flex items-center justify-center hover:scale-125 transition duration-300">
+          <FaXTwitter aria-hidden="true" className="w-3.5 h-3.5 text-white" />
+        </span>
       </a>
 
       {/* LINKEDIN */}
