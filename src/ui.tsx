@@ -92,7 +92,7 @@ export function HeroBackdrop({ bg = { kind: "stage" } }: { bg?: HeroBackground }
     return (
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
         {bg.inset ? (
-          // Smaller video in the middle, edges faded into the dark background
+          // Smaller video in the middle of the dark background
           <div className="absolute inset-0 flex items-center justify-center bg-[#05030f]">
             <video
               autoPlay
@@ -100,7 +100,7 @@ export function HeroBackdrop({ bg = { kind: "stage" } }: { bg?: HeroBackground }
               muted
               playsInline
               preload="auto"
-              className="w-[140%] max-w-none md:w-auto md:h-[64%] aspect-video object-cover [mask-image:radial-gradient(closest-side,#000_55%,transparent)] [-webkit-mask-image:radial-gradient(closest-side,#000_55%,transparent)]"
+              className="w-[157%] max-w-none md:w-auto md:h-[72%] aspect-video object-cover"
             >
               <source src={bg.src} type="video/mp4" />
             </video>
