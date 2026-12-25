@@ -51,7 +51,7 @@ function useTyped(text: string, start: boolean, cps = 55) {
   return text.slice(0, n);
 }
 
-const shell = "rounded-[22px] border border-white/[0.08] bg-[#070a16]/90 shadow-[0_30px_80px_rgba(0,0,0,0.45)]";
+const shell = "rounded-[22px] border border-slate-900 bg-[#0a0e1a] shadow-[0_24px_60px_rgba(15,23,42,0.22)]";
 const Caption = ({ children }: { children: string }) => <p className="mt-3 font-mono text-[11px] text-slate-600">{children}</p>;
 
 /* ---------- Voice ---------- */

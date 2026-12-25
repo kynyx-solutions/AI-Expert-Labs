@@ -34,6 +34,21 @@
       radial-gradient(900px 500px at 0 100%, rgba(249, 115, 22, 0.18), transparent 60%),
       #050816;
   }
+  /* Light hero background for the redesign */
+  .light-stage {
+    background:
+      radial-gradient(900px 520px at 85% -10%, rgba(99, 102, 241, 0.12), transparent 60%),
+      radial-gradient(800px 480px at -5% 105%, rgba(249, 115, 22, 0.12), transparent 60%),
+      linear-gradient(#ffffff, #fbfbfd);
+  }
+  .light-grid {
+    background-image:
+      linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(75% 65% at 50% 35%, #000 25%, transparent 75%);
+    -webkit-mask-image: radial-gradient(75% 65% at 50% 35%, #000 25%, transparent 75%);
+  }
   .hero-grid {
     background-image:
       linear-gradient(rgba(255, 255, 255, 0.043) 1px, transparent 1px),

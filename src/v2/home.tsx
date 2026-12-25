@@ -7,28 +7,28 @@ import { tracks } from "../data/tracks";
 import { flagship } from "../data/courses";
 import { AgentDemo, VoiceCard, partners, logoSize } from "../homeServices";
 import { CapabilityDemo } from "./demos";
-import { BigCta, CaseSlot, Chip, DarkPage, GhostButton, Heading, Panel, Placeholder, PrimaryButton, Section, StageBackdrop, Tag, TextLink } from "./kit";
+import { BigCta, CaseSlot, Chip, DemoFrame, GhostButton, Heading, Panel, Placeholder, PrimaryButton, Section, SitePage, StageBackdrop, Tag, TextLink } from "./kit";
 
 /* ---------- Hero (the video block is unchanged from the original homepage) ---------- */
 
 function Hero() {
   return (
-    <div data-hero className="relative pt-20 overflow-hidden">
+    <div className="relative pt-20 overflow-hidden">
       <StageBackdrop />
       <section className="relative w-full min-h-[85vh] flex items-center justify-center pt-10 sm:pt-10 lg:pt-12 pb-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center relative z-10">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
             <Tag className="mb-6 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-orange-400 motion-safe:animate-pulse" /> AI studio · Built in India
+              <span className="h-1.5 w-1.5 rounded-full bg-orange-500 motion-safe:animate-pulse" /> AI studio · Built in India
             </Tag>
 
-            <h1 className="font-display font-semibold text-[44px] sm:text-6xl xl:text-[78px] leading-[0.98] tracking-[-0.04em] text-white text-balance">
+            <h1 className="font-display font-semibold text-[44px] sm:text-6xl xl:text-[78px] leading-[0.98] tracking-[-0.04em] text-ink text-balance">
               AI that{" "}
-              <span className="bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">talks, reasons</span>{" "}
+              <span className="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 bg-clip-text text-transparent">talks, reasons</span>{" "}
               and gets work done.
             </h1>
 
-            <p className="mt-7 text-lg md:text-xl leading-relaxed text-slate-300 max-w-[560px]">
+            <p className="mt-7 text-lg md:text-xl leading-relaxed text-slate-600 max-w-[560px]">
               We build voice agents, AI agents and LLM apps for Indian businesses: inside your tools, in your customers' languages, with a person in charge.
             </p>
 
@@ -42,13 +42,13 @@ function Hero() {
                 <li key={c.id}>
                   <Link
                     to={c.path}
-                    className="group flex items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[14px] font-medium text-slate-200 transition hover:border-orange-400/40 hover:bg-white/[0.06]"
+                    className="group flex items-center justify-between gap-2 rounded-2xl border border-line bg-white/80 backdrop-blur px-4 py-3 text-[14px] font-medium text-ink transition hover:border-orange-300 hover:shadow-[0_8px_24px_rgba(249,115,22,0.12)]"
                   >
                     <span>
-                      <span className="mr-2 font-mono text-[11px] text-orange-400">{c.index}</span>
+                      <span className="mr-2 font-mono text-[11px] text-orange-600">{c.index}</span>
                       {c.name}
                     </span>
-                    <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-orange-300" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 text-slate-400 transition group-hover:text-orange-600" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
@@ -74,7 +74,7 @@ function Hero() {
 function ClientStrip() {
   const row = [...partners, ...partners];
   return (
-    <section className="border-y border-white/[0.06] py-10" aria-label="Clients and partners">
+    <section className="border-y border-line bg-paper/60 py-10" aria-label="Clients and partners">
       <p className="text-center font-mono text-xs uppercase tracking-[0.14em] text-slate-500">Teams that build and learn with us</p>
       <div className="relative mt-8 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
         <ul className="flex w-max items-center gap-16 motion-safe:animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused]">
@@ -85,7 +85,7 @@ function ClientStrip() {
                 alt={i < partners.length ? p.name : ""}
                 loading="lazy"
                 style={logoSize(p.ratio, (p.scale ?? 1) * 0.8)}
-                className="object-contain brightness-0 invert opacity-60 hover:opacity-100 transition"
+                className="object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition"
               />
             </li>
           ))}
@@ -110,9 +110,9 @@ function Capabilities() {
           <Panel key={c.id} className="group p-6 md:p-8 flex flex-col">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="font-mono text-xs text-orange-400">{c.index}</span>
-                <h3 className="mt-2 font-display font-semibold text-2xl md:text-[28px] tracking-[-0.02em] text-white">{c.name}</h3>
-                <p className="mt-2 text-[15px] text-slate-400 max-w-[420px]">{c.short}</p>
+                <span className="font-mono text-xs text-orange-600">{c.index}</span>
+                <h3 className="mt-2 font-display font-semibold text-2xl md:text-[28px] tracking-[-0.02em] text-ink">{c.name}</h3>
+                <p className="mt-2 text-[15px] text-slate-600 max-w-[420px]">{c.short}</p>
               </div>
             </div>
             <div className="mt-7 flex-1">
@@ -127,8 +127,8 @@ function Capabilities() {
 
       <Panel className="mt-5 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <p className="font-display font-semibold text-xl text-white">And the product around the AI.</p>
-          <p className="mt-1.5 text-[15px] text-slate-400">Custom software, dashboards, websites, mobile apps, and honest technology advice.</p>
+          <p className="font-display font-semibold text-xl text-ink">And the product around the AI.</p>
+          <p className="mt-1.5 text-[15px] text-slate-600">Custom software, dashboards, websites, mobile apps, and honest technology advice.</p>
         </div>
         <TextLink to="/services" label="Software, apps & consulting" />
       </Panel>
@@ -146,15 +146,15 @@ function Proof() {
         <Panel className="p-6 md:p-9 grid gap-8 md:grid-cols-2 items-center">
           <div>
             <Chip>Voice AI · Our product</Chip>
-            <h3 className="mt-5 font-display font-semibold text-3xl tracking-[-0.02em] text-white">HelloGini</h3>
-            <p className="mt-3 text-[15px] leading-relaxed text-slate-400">
+            <h3 className="mt-5 font-display font-semibold text-3xl tracking-[-0.02em] text-ink">HelloGini</h3>
+            <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
               A voice-first app for booking everyday services. People speak in their own language, HelloGini finds a verified professional and confirms the visit. Built and run by our team.
             </p>
             <div className="mt-6 flex flex-wrap gap-4">
               <TextLink to="/hellogini" label="Read the story" />
             </div>
           </div>
-          <VoiceCard dark />
+          <VoiceCard />
         </Panel>
         <div className="grid gap-5">
           <CaseSlot sector="Agentic AI" />
@@ -174,20 +174,20 @@ function Proof() {
 /* ---------- Lab ---------- */
 
 const EXPERIMENTS = [
-  { status: "Research", tone: "text-sky-300 border-sky-400/30 bg-sky-400/10", title: "Voice agents in Bhojpuri and Maithili", text: "Speech models that understand regional languages callers actually use." },
-  { status: "In pilot", tone: "text-amber-300 border-amber-400/30 bg-amber-400/10", title: "GST invoice agent", text: "Reads vendor invoices, checks GST details and posts them to the books." },
-  { status: "Live", tone: "text-emerald-300 border-emerald-400/30 bg-emerald-400/10", title: "MCP connectors for Indian business apps", text: "Let AI agents work safely inside the tools Indian teams already use." },
+  { status: "Research", tone: "text-sky-700 border-sky-200 bg-sky-50", title: "Voice agents in Bhojpuri and Maithili", text: "Speech models that understand regional languages callers actually use." },
+  { status: "In pilot", tone: "text-amber-700 border-amber-200 bg-amber-50", title: "GST invoice agent", text: "Reads vendor invoices, checks GST details and posts them to the books." },
+  { status: "Live", tone: "text-emerald-700 border-emerald-200 bg-emerald-50", title: "MCP connectors for Indian business apps", text: "Let AI agents work safely inside the tools Indian teams already use." },
 ];
 
 const WORKS_WITH = ["Claude", "GPT", "Gemini", "Llama", "Whisper", "ElevenLabs", "LangGraph", "n8n", "MCP", "Postgres + pgvector"];
 
 function Lab() {
   return (
-    <Section className="border-t border-white/[0.06]">
+    <Section className="bg-paper/70 border-y border-line">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div className="max-w-[720px]">
           <Tag className="mb-5">In the lab</Tag>
-          <h2 className="font-display font-semibold text-[34px] md:text-[52px] leading-[1.04] tracking-[-0.03em] text-white">What we are building next.</h2>
+          <h2 className="font-display font-semibold text-[34px] md:text-[52px] leading-[1.04] tracking-[-0.03em] text-ink">What we are building next.</h2>
         </div>
         <Placeholder>Experiments: confirm names and status</Placeholder>
       </div>
@@ -195,8 +195,8 @@ function Lab() {
         {EXPERIMENTS.map((e) => (
           <Panel key={e.title} className="p-6 md:p-7">
             <span className={`inline-flex rounded-full border px-2.5 py-1 font-mono text-[11px] ${e.tone}`}>● {e.status}</span>
-            <h3 className="mt-5 font-display font-semibold text-xl text-white leading-snug">{e.title}</h3>
-            <p className="mt-2 text-[15px] text-slate-400">{e.text}</p>
+            <h3 className="mt-5 font-display font-semibold text-xl text-ink leading-snug">{e.title}</h3>
+            <p className="mt-2 text-[15px] text-slate-600">{e.text}</p>
           </Panel>
         ))}
       </div>
@@ -224,10 +224,10 @@ function Academy() {
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] items-start">
           <div>
             <Tag className="mb-5">AIxperts Academy</Tag>
-            <h2 className="font-display font-semibold text-[32px] md:text-[44px] leading-[1.05] tracking-[-0.03em] text-white">
+            <h2 className="font-display font-semibold text-[32px] md:text-[44px] leading-[1.05] tracking-[-0.03em] text-ink">
               Learn AI from the team that ships it.
             </h2>
-            <p className="mt-5 text-[16px] leading-relaxed text-slate-400">
+            <p className="mt-5 text-[16px] leading-relaxed text-slate-600">
               The tools and workflows from our studio work, taught hands-on to companies, institutes and learners.
             </p>
             <div className="mt-7 flex flex-wrap gap-5">
@@ -238,13 +238,13 @@ function Academy() {
           <ul className="grid gap-3 sm:grid-cols-2">
             {tracks.map((t) => (
               <li key={t.id}>
-                <Link to={t.path} className="group block h-full rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition hover:border-orange-400/40 hover:bg-white/[0.05]">
-                  <span className="font-mono text-[11px] text-orange-400">{t.index}</span>
-                  <span className="mt-2 flex items-center justify-between font-display font-semibold text-lg text-white">
+                <Link to={t.path} className="group block h-full rounded-2xl border border-line bg-paper p-5 transition hover:border-orange-300 hover:bg-white">
+                  <span className="font-mono text-[11px] text-orange-600">{t.index}</span>
+                  <span className="mt-2 flex items-center justify-between font-display font-semibold text-lg text-ink">
                     {t.name}
-                    <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-orange-300" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 text-slate-400 transition group-hover:text-orange-600" aria-hidden="true" />
                   </span>
-                  <span className="mt-1.5 block text-[14px] text-slate-400">{t.short}</span>
+                  <span className="mt-1.5 block text-[14px] text-slate-600">{t.short}</span>
                 </Link>
               </li>
             ))}
@@ -261,13 +261,13 @@ export default function HomeV2() {
   }, []);
 
   return (
-    <DarkPage>
+    <SitePage>
       <Hero />
       <ClientStrip />
       <Capabilities />
-      <div id="see-it-work" className="scroll-mt-20">
+      <DemoFrame id="see-it-work">
         <AgentDemo />
-      </div>
+      </DemoFrame>
       <Proof />
       <Lab />
       <Academy />
@@ -276,6 +276,6 @@ export default function HomeV2() {
         text="A free 30-minute call with an engineer. We'll tell you honestly whether voice, an agent, an LLM app or plain software is the right fix."
         secondary={{ to: "/capabilities", label: "Explore capabilities" }}
       />
-    </DarkPage>
+    </SitePage>
   );
 }
