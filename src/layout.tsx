@@ -6,6 +6,7 @@ import { useAnnouncement, useContact, useSocialLinks } from "./lib/site";
 import logo from "./assets/logo/logo.png";
 import { submitForm } from "./lib/api";
 import { tracks } from "./data/tracks";
+import { capabilities } from "./data/capabilities";
 import { inputCls } from "./ui";
 
 /** Built-in contact details. Components use useContact(), which applies admin overrides. */
@@ -16,21 +17,34 @@ export const CONTACT = {
   whatsapp: "https://wa.me/919811263046",
 };
 
-const academyLinks = [
+type MenuLink = { to: string; label: string; note: string };
+type NavItem = { to: string; label: string } | { label: string; menu: MenuLink[]; match: (path: string) => boolean };
+
+const academyLinks: MenuLink[] = [
   { to: "/academy", label: "Academy overview", note: "All tracks and programs" },
   ...tracks.map((t) => ({ to: t.path, label: t.name, note: t.short })),
 ];
 
-// One order for desktop and mobile. "academy" marks the dropdown.
-const NAV: [string, string][] = [
-  ["/", "Home"],
-  ["/services", "Services"],
-  ["/about", "About"],
-  ["/portfolio", "Work"],
-  ["/hellogini", "HelloGini"],
-  ["academy", "Academy"],
-  ["/blog", "Blog"],
-  ["/contact", "Contact"],
+const capabilityLinks: MenuLink[] = [
+  ...capabilities.map((c) => ({ to: c.path, label: c.name, note: c.short })),
+  { to: "/services", label: "Software, apps & consulting", note: "The product around the AI" },
+];
+
+const companyLinks: MenuLink[] = [
+  { to: "/about", label: "About", note: "Who we are and how we work" },
+  { to: "/blog", label: "Blog", note: "Notes on what we build and learn" },
+  { to: "/contact", label: "Contact", note: "Email, phone and WhatsApp" },
+];
+
+const isAcademyPath = (p: string) => p.startsWith("/academy") || p.startsWith("/enroll") || tracks.some((t) => p === t.path);
+
+// One order for desktop and mobile.
+const NAV: NavItem[] = [
+  { label: "Capabilities", menu: capabilityLinks, match: (p) => p.startsWith("/capabilities") || p === "/services" },
+  { to: "/portfolio", label: "Work" },
+  { to: "/hellogini", label: "HelloGini" },
+  { label: "Academy", menu: academyLinks, match: isAcademyPath },
+  { label: "Company", menu: companyLinks, match: (p) => companyLinks.some((l) => p.startsWith(l.to)) },
 ];
 
 const linkTone = (active: boolean, light: boolean) =>
@@ -104,10 +118,11 @@ function ConsultPopup({ onClose }: { onClose: () => void }) {
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const [academyOpen, setAcademyOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [consult, setConsult] = useState(false);
   const [overHero, setOverHero] = useState(false);
+  const [darkPage, setDarkPage] = useState(false);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -118,46 +133,51 @@ export function Navbar() {
   }, []);
 
   // Pages that open with a dark hero mark it with data-hero; the navbar sits on top of it.
+  // Pages that are dark all the way down mark themselves with data-dark-page.
   useEffect(() => {
     const hero = document.querySelector("main [data-hero]");
     setOverHero(!!hero && hero.getBoundingClientRect().top + window.scrollY < 1);
+    setDarkPage(!!document.querySelector("main [data-dark-page]"));
   }, [pathname]);
 
-  // Transparent with a white logo over the hero; solid with the real logo once scrolled.
-  const light = overHero && !scrolled && !open;
+  // Transparent over the hero; once scrolled, dark on dark pages and white elsewhere.
+  const transparent = overHero && !scrolled && !open;
+  const light = transparent || (darkPage && !open);
 
   useEffect(() => {
     setOpen(false);
-    setAcademyOpen(false);
+    setOpenMenu(null);
   }, [pathname]);
 
-  const academyActive = pathname.startsWith("/academy") || tracks.some((t) => pathname === t.path);
-  const { show: showBar, announcement, close: closeBar } = useAnnouncement();
+  const announcement = useAnnouncement();
+  const showBar = announcement.show && !!announcement.announcement && isAcademyPath(pathname);
 
   return (
     <>
       <nav
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-          light
+          transparent
             ? "bg-gradient-to-b from-black/40 to-transparent border-b border-transparent"
-            : `bg-white/95 backdrop-blur border-b ${scrolled ? "border-line shadow-[0_8px_30px_rgba(5,8,22,0.06)]" : "border-transparent"}`
+            : light
+              ? "bg-[#04060e]/80 backdrop-blur-xl border-b border-white/[0.06]"
+              : `bg-white/95 backdrop-blur border-b ${scrolled ? "border-line shadow-[0_8px_30px_rgba(5,8,22,0.06)]" : "border-transparent"}`
         }`}
       >
-        {showBar && announcement && (
+        {showBar && announcement.announcement && (
           <div className="relative bg-navy px-10 py-2 text-center text-sm text-slate-100">
-            <span>{announcement.text}</span>
-            {announcement.linkLabel && announcement.linkUrl && (
-              announcement.linkUrl.startsWith("/") ? (
-                <Link to={announcement.linkUrl} className="ml-2 font-semibold text-orange-400 underline underline-offset-2 hover:text-orange-300">
-                  {announcement.linkLabel} →
+            <span>{announcement.announcement.text}</span>
+            {announcement.announcement.linkLabel && announcement.announcement.linkUrl && (
+              announcement.announcement.linkUrl.startsWith("/") ? (
+                <Link to={announcement.announcement.linkUrl} className="ml-2 font-semibold text-orange-400 underline underline-offset-2 hover:text-orange-300">
+                  {announcement.announcement.linkLabel} →
                 </Link>
               ) : (
-                <a href={announcement.linkUrl} target="_blank" rel="noopener noreferrer" className="ml-2 font-semibold text-orange-400 underline underline-offset-2 hover:text-orange-300">
-                  {announcement.linkLabel} →
+                <a href={announcement.announcement.linkUrl} target="_blank" rel="noopener noreferrer" className="ml-2 font-semibold text-orange-400 underline underline-offset-2 hover:text-orange-300">
+                  {announcement.announcement.linkLabel} →
                 </a>
               )
             )}
-            <button onClick={closeBar} aria-label="Close announcement" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white">
+            <button onClick={announcement.close} aria-label="Close announcement" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white">
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
@@ -172,19 +192,19 @@ export function Navbar() {
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">
-            {NAV.map(([to, label]) =>
-              to === "academy" ? (
-                <div key="academy" className="relative group">
+            {NAV.map((item) =>
+              "menu" in item ? (
+                <div key={item.label} className="relative group">
                   <button
                     type="button"
-                    className={`flex items-center gap-1 text-[15px] font-medium transition ${linkTone(academyActive, light)}`}
+                    className={`flex items-center gap-1 text-[15px] font-medium transition ${linkTone(item.match(pathname), light)}`}
                     aria-haspopup="true"
                   >
-                    Academy <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                    {item.label} <ChevronDown className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition">
-                    <div className="w-[380px] bg-white rounded-3xl border border-line shadow-[0_24px_60px_rgba(5,8,22,0.12)] p-2">
-                      {academyLinks.map((l) => (
+                    <div className="w-[400px] bg-white rounded-3xl border border-line shadow-[0_24px_60px_rgba(5,8,22,0.18)] p-2">
+                      {item.menu.map((l) => (
                         <Link key={l.to} to={l.to} className="block rounded-2xl px-4 py-3 hover:bg-paper transition">
                           <span className="block text-[15px] font-medium text-ink">{l.label}</span>
                           <span className="block text-[13px] text-slate-500 mt-0.5">{l.note}</span>
@@ -194,8 +214,8 @@ export function Navbar() {
                   </div>
                 </div>
               ) : (
-                <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `text-[15px] font-medium transition ${linkTone(isActive, light)}`}>
-                  {label}
+                <NavLink key={item.to} to={item.to} className={({ isActive }) => `text-[15px] font-medium transition ${linkTone(isActive, light)}`}>
+                  {item.label}
                 </NavLink>
               )
             )}
@@ -206,11 +226,11 @@ export function Navbar() {
               onClick={() => setConsult((v) => !v)}
               className={`hidden sm:inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
                 light
-                  ? "border-white/70 text-white hover:bg-white hover:text-ink"
+                  ? "border-white/40 text-white hover:bg-white hover:text-ink"
                   : "border-navy bg-navy text-white hover:bg-slate-800"
               }`}
             >
-              Book a call <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              Talk to us <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               className={`lg:hidden p-2 transition ${light ? "text-white" : "text-ink"}`}
@@ -225,20 +245,20 @@ export function Navbar() {
 
         {open && (
           <div className="lg:hidden bg-white border-t border-line px-6 py-5 max-h-[calc(100vh-80px)] overflow-y-auto">
-            {NAV.map(([to, label]) =>
-              to === "academy" ? (
-                <div key="academy">
+            {NAV.map((item) =>
+              "menu" in item ? (
+                <div key={item.label}>
                   <button
                     type="button"
-                    onClick={() => setAcademyOpen((v) => !v)}
+                    onClick={() => setOpenMenu((v) => (v === item.label ? null : item.label))}
                     className="w-full flex items-center justify-between py-3 text-[17px] font-medium text-ink border-b border-slate-100"
-                    aria-expanded={academyOpen}
+                    aria-expanded={openMenu === item.label}
                   >
-                    Academy <ChevronDown className={`w-4 h-4 transition ${academyOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                    {item.label} <ChevronDown className={`w-4 h-4 transition ${openMenu === item.label ? "rotate-180" : ""}`} aria-hidden="true" />
                   </button>
-                  {academyOpen && (
+                  {openMenu === item.label && (
                     <div className="py-2 border-b border-slate-100">
-                      {academyLinks.map((l) => (
+                      {item.menu.map((l) => (
                         <Link key={l.to} to={l.to} className="block py-2.5 pl-4 text-[15px] text-slate-600">
                           {l.label}
                         </Link>
@@ -247,8 +267,8 @@ export function Navbar() {
                   )}
                 </div>
               ) : (
-                <Link key={to} to={to} className="block py-3 text-[17px] font-medium text-ink border-b border-slate-100">
-                  {label}
+                <Link key={item.to} to={item.to} className="block py-3 text-[17px] font-medium text-ink border-b border-slate-100">
+                  {item.label}
                 </Link>
               )
             )}
@@ -259,7 +279,7 @@ export function Navbar() {
               }}
               className="mt-5 w-full rounded-full bg-orange-500 py-3 font-semibold text-white"
             >
-              Book a free call
+              Talk to us
             </button>
           </div>
         )}
@@ -278,10 +298,8 @@ export function Footer() {
     {
       title: "Studio",
       links: [
-        ["/services", "AI agents"],
-        ["/services", "AI integrations"],
-        ["/services", "Custom software and apps"],
-        ["/consultation", "Tech consultancy"],
+        ...capabilities.map((c) => [c.path, c.name] as [string, string]),
+        ["/services", "Software, apps & consulting"],
         ["/portfolio", "Work"],
         ["/hellogini", "HelloGini"],
       ],
@@ -309,7 +327,7 @@ export function Footer() {
           <div className="max-w-[340px]">
             <p className="font-display font-semibold text-2xl text-slate-50">AIxperts Labs</p>
             <p className="mt-4 text-[15px] leading-relaxed">
-              An AI studio and academy. We build AI agents, integrations and software, and teach teams to use AI well.
+              An AI studio and academy. We build voice agents, AI agents and LLM apps, and teach teams to use AI well.
             </p>
             <ul className="mt-6 space-y-2 text-[15px]">
               <li><a href={`mailto:${contact.email}`} className="hover:text-slate-50 transition">{contact.email}</a></li>

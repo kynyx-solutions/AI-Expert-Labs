@@ -523,7 +523,7 @@ export const AgentDemo = () => {
 
 
 // ratio = width / height of the trimmed logo, used to give every logo the same visual weight.
-const partners: { name: string; logo: string; ratio: number; scale?: number }[] = [
+export const partners: { name: string; logo: string; ratio: number; scale?: number }[] = [
   { name: "BiddRx", logo: biddrx, ratio: 4.04 },
   { name: "Casters Global", logo: casters, ratio: 4.82 },
   { name: "Homeasy", logo: homeasy, ratio: 1.47 },
@@ -536,7 +536,7 @@ const partners: { name: string; logo: string; ratio: number; scale?: number }[] 
 
 // Equal-area sizing: a square logo is LOGO_BASE px tall, wide logos get shorter and wider.
 const LOGO_BASE = 60;
-const logoSize = (ratio: number, scale = 1) => {
+export const logoSize = (ratio: number, scale = 1) => {
   const h = Math.min((LOGO_BASE * scale) / Math.sqrt(ratio), 72);
   return { height: Math.round(h), width: Math.round(h * ratio) };
 };

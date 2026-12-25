@@ -152,6 +152,11 @@ export function ContentPage() {
 
 const STATIC_PAGES: [string, string][] = [
   ["/", "Home"],
+  ["/capabilities", "Capabilities"],
+  ["/capabilities/voice-ai", "Voice AI agents"],
+  ["/capabilities/agentic-ai", "Agentic AI & automation"],
+  ["/capabilities/llm-apps", "LLM apps & RAG"],
+  ["/capabilities/generative-ai", "Generative AI"],
   ["/services", "Services"],
   ["/about", "About"],
   ["/portfolio", "Work"],

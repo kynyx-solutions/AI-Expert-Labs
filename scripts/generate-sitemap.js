@@ -15,7 +15,37 @@ const routes = [
     path: '/',
     changefreq: 'daily',
     priority: '1.0',
-    title: 'AIxperts Labs - Engineering Intelligence for the Future',
+    title: 'AIxperts Labs - Voice AI, AI Agents and LLM Apps',
+  },
+  {
+    path: '/capabilities',
+    changefreq: 'weekly',
+    priority: '0.9',
+    title: 'Capabilities: Voice AI, Agentic AI, LLM Apps, Generative AI - AIxperts Labs',
+  },
+  {
+    path: '/capabilities/voice-ai',
+    changefreq: 'monthly',
+    priority: '0.9',
+    title: 'Voice AI Agents - AIxperts Labs',
+  },
+  {
+    path: '/capabilities/agentic-ai',
+    changefreq: 'monthly',
+    priority: '0.9',
+    title: 'Agentic AI and Automation - AIxperts Labs',
+  },
+  {
+    path: '/capabilities/llm-apps',
+    changefreq: 'monthly',
+    priority: '0.9',
+    title: 'LLM Apps and RAG - AIxperts Labs',
+  },
+  {
+    path: '/capabilities/generative-ai',
+    changefreq: 'monthly',
+    priority: '0.9',
+    title: 'Generative AI - AIxperts Labs',
   },
   {
     path: '/services',
