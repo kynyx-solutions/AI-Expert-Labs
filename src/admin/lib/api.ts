@@ -100,7 +100,7 @@ export async function photoUrl(enrollmentId: string): Promise<string> {
 
 export type SubmissionStatus = "new" | "contacted" | "qualified" | "proposal" | "won" | "lost" | "spam";
 export type EnrollmentStatus = "new" | "contacted" | "confirmed" | "cancelled";
-export type Category = "contact" | "consultation" | "callback" | "enquiry" | "manual";
+export type Category = "contact" | "consultation" | "callback" | "assistant" | "enquiry" | "manual";
 
 export interface Submission {
   _id: string;

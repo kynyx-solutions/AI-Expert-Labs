@@ -17,7 +17,8 @@ export const SUBMISSION_CATEGORIES = {
   contact: "s.form_type = 'contact'",
   consultation: "s.form_type = 'consultation' and s.source = 'consultation-page'",
   callback: "s.form_type = 'free-consultation'",
-  enquiry: "s.form_type = 'consultation' and s.source <> 'consultation-page'",
+  assistant: "s.form_type = 'consultation' and s.source = 'xpert-assistant'",
+  enquiry: "s.form_type = 'consultation' and s.source not in ('consultation-page', 'xpert-assistant')",
   manual: "s.form_type = 'manual'",
 };
 

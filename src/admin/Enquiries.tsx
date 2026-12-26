@@ -105,7 +105,7 @@ export function EnquiryList() {
       <PageHeader
         eyebrow="Website forms"
         title="Enquiries"
-        subtitle="Contact form, consultation requests, the book-a-call popup and academy enquiries."
+        subtitle="Contact form, consultation requests, the book-a-call popup, Xpert chat and academy enquiries."
         actions={
           <Button variant="secondary" onClick={exportCsv}>
             <Download className="h-4 w-4" aria-hidden="true" /> Export CSV

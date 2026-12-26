@@ -170,6 +170,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   contact: "Contact form",
   consultation: "Free consultation",
   callback: "Book-a-call popup",
+  assistant: "Xpert chat",
   enquiry: "Academy enquiry",
   manual: "Added by admin",
 };
@@ -184,7 +185,9 @@ export const categoryOf = (s: Pick<Submission, "formType" | "source">): Category
       ? "callback"
       : s.source === "consultation-page"
         ? "consultation"
-        : "enquiry";
+        : s.source === "xpert-assistant"
+          ? "assistant"
+          : "enquiry";
 
 const PAGE_LABEL: Record<string, string> = {
   "contact-page": "Contact page",
