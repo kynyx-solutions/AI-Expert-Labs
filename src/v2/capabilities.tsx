@@ -51,7 +51,7 @@ export function CapabilitiesIndex() {
           Four kinds of AI we design, build and run for businesses, plus the software around them. Pick one, or combine them.
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
-          <PrimaryButton to="/consultation" label="Talk to us" />
+          <PrimaryButton to="/consultation" label="Free AI Consultation" />
           <GhostButton to="/work" label="See our work" />
         </div>
       </DarkHero>
@@ -145,7 +145,7 @@ export function CapabilityPage() {
         <h1 className={h1}>{c.title}</h1>
         <p className="mt-7 text-lg leading-relaxed text-slate-700 max-w-[600px]">{c.lead}</p>
         <div className="mt-9 flex flex-wrap gap-3">
-          <PrimaryButton to="/consultation" label="Talk to us" />
+          <PrimaryButton to="/consultation" label="Free AI Consultation" />
           <GhostButton to="#builds" label="What we build" />
         </div>
       </DarkHero>

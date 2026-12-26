@@ -16,6 +16,11 @@ export const validateSubmission = (req, res, next) => {
   if (!email || !EMAIL_REGEX.test(String(email).trim())) {
     errors.push("a valid email is required");
   }
+  // Leads from the Xpert chat also need a phone number to call or WhatsApp.
+  const digits = String(req.body?.phone || "").replace(/\D/g, "");
+  if (req.body?.source === "xpert-assistant" && (digits.length < 10 || digits.length > 13)) {
+    errors.push("a valid phone number is required");
+  }
 
   if (errors.length) {
     return res.status(400).json({ success: false, message: errors.join("; ") });

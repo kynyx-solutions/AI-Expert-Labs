@@ -140,7 +140,7 @@ export function CallCard({ dark = false }: { dark?: boolean }) {
 export function BigCta({
   title,
   text,
-  primary = { to: "/consultation", label: "Talk to us" },
+  primary = { to: "/consultation", label: "Free AI Consultation" },
   secondary,
 }: {
   title: ReactNode;

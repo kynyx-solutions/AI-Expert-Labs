@@ -23,13 +23,15 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { useAnnouncement, useContact, useSocialLinks } from "./lib/site";
 import logo from "./assets/logo/logo.png";
 import { submitForm } from "./lib/api";
 import { tracks } from "./data/tracks";
 import { capabilities } from "./data/capabilities";
 import { inputCls } from "./ui";
+
+const WHATSAPP_HELLO = "Hello AIxperts Labs, I would like to know more about your services";
 
 /** Built-in contact details. Components use useContact(), which applies admin overrides. */
 export const CONTACT = {
@@ -212,6 +214,7 @@ export function Navbar() {
   const [deskMenu, setDeskMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [consult, setConsult] = useState(false);
+  const { whatsappWith } = useContact();
   const [overHero, setOverHero] = useState(false);
   const [darkPage, setDarkPage] = useState(false);
   const { pathname } = useLocation();
@@ -356,8 +359,18 @@ export function Navbar() {
                   : "border-navy bg-navy text-white hover:bg-slate-800"
               }`}
             >
-              Talk to us <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              Free AI Consultation <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
+            <a
+              href={whatsappWith(WHATSAPP_HELLO)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with us on WhatsApp"
+              title="Chat with us on WhatsApp"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_6px_18px_-6px_rgba(37,211,102,0.7)] transition hover:scale-105"
+            >
+              <FaWhatsapp className="h-5 w-5" aria-hidden="true" />
+            </a>
             <button
               className={`lg:hidden p-2 transition ${light ? "text-white" : "text-ink"}`}
               onClick={() => setOpen((v) => !v)}
@@ -411,8 +424,16 @@ export function Navbar() {
               }}
               className="mt-5 w-full rounded-full bg-orange-500 py-3 font-semibold text-white"
             >
-              Talk to us
+              Free AI Consultation
             </button>
+            <a
+              href={whatsappWith(WHATSAPP_HELLO)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-3 font-semibold text-white"
+            >
+              <FaWhatsapp className="h-5 w-5" aria-hidden="true" /> Chat on WhatsApp
+            </a>
           </div>
         )}
       </nav>

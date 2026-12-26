@@ -43,7 +43,7 @@ function Hero() {
             </p>
 
             <div className="mt-9 flex flex-col sm:flex-row gap-3">
-              <PrimaryButton to="/consultation" label="Talk to us" />
+              <PrimaryButton to="/consultation" label="Free AI Consultation" />
               <GhostButton to="#see-it-work" label="See an agent work" />
             </div>
 
@@ -272,7 +272,7 @@ function DarkCta() {
               We'll tell you honestly whether voice, an agent, an LLM app or plain software is the right fix.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <PrimaryButton to="/consultation" label="Talk to us" />
+              <PrimaryButton to="/consultation" label="Free AI Consultation" />
               <Link
                 to="/capabilities"
                 className="inline-flex items-center justify-center rounded-full border border-white/20 px-6 py-3.5 text-[15px] font-semibold text-white transition hover:border-white/60"

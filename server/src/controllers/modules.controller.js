@@ -205,6 +205,6 @@ export const assistantStatus = (req, res) => {
 export const assistantReply = wrap(async (req, res) => {
   if (!assistant.assistantEnabled()) throw httpError(503, "The assistant is not available right now.");
   if (!(await allowMessage(req.ip))) throw httpError(429, "You've sent a lot of messages. Please try again in a while, or message us on WhatsApp.");
-  const reply = await assistant.reply(req.body?.messages);
+  const reply = await assistant.reply(req.body?.messages, req.body?.visitor);
   res.json({ reply });
 });

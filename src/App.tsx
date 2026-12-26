@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 
-import FloatingWhatsapp from "./floatingWhatsapp";
 import Assistant from "./assistant";
 import { SeoOverrides, SiteDataProvider } from "./lib/site";
 import { BlogIndex, BlogPost } from "./blog";
@@ -43,7 +42,6 @@ export default function App() {
       <SiteDataProvider>
       <ScrollToTop />
       <SeoOverrides />
-      <FloatingWhatsapp />
       <Assistant />  
       <div className="min-h-screen bg-white font-sans">
         <Navbar />

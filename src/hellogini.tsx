@@ -106,7 +106,7 @@ export default function HelloGiniPage() {
         title="Try HelloGini, or build something like it."
         text="See the product on its official website, or talk to us about a voice or agent product of your own."
         primary={{ to: SITE, label: "Visit hellogini.com" }}
-        secondary={{ to: "/consultation", label: "Talk to us" }}
+        secondary={{ to: "/consultation", label: "Free AI Consultation" }}
       />
     </div>
   );

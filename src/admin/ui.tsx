@@ -190,6 +190,7 @@ const PAGE_LABEL: Record<string, string> = {
   "contact-page": "Contact page",
   "consultation-page": "Consultation page",
   "navbar-popup": "Navbar popup",
+  "xpert-assistant": "Xpert chat",
   "corporate-page": "Corporate training",
   "institute-page": "Institutes & colleges",
   "industries-page": "Industry programs",

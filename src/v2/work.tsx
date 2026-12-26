@@ -460,7 +460,7 @@ export function CaseStudyPage() {
               <p className="font-display font-semibold text-lg text-ink">Want something similar?</p>
               <p className="mt-1.5 text-[14px] text-slate-600">A free 30-minute call with an engineer.</p>
               <div className="mt-4">
-                <PrimaryButton to="/consultation" label="Talk to us" />
+                <PrimaryButton to="/consultation" label="Free AI Consultation" />
               </div>
             </Panel>
           </aside>
