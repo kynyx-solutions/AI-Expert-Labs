@@ -95,6 +95,36 @@ const meta = (attr: "name" | "property", key: string) => {
   return el;
 };
 
+type PageMeta = { title: string; description: string; image?: string };
+// The meta a page set for itself once its content loaded, so SeoOverrides doesn't put the defaults back.
+let pageMeta: (PageMeta & { path: string }) | null = null;
+const currentPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
+
+const applyPageMeta = ({ title, description, image }: PageMeta, article: boolean) => {
+  document.title = title;
+  meta("name", "description").content = description;
+  meta("property", "og:title").content = title;
+  meta("name", "twitter:title").content = title;
+  meta("property", "og:description").content = description;
+  meta("name", "twitter:description").content = description;
+  meta("property", "og:type").content = article ? "article" : "website";
+  if (image) {
+    meta("property", "og:image").content = image;
+    meta("name", "twitter:image").content = image;
+  }
+};
+
+/**
+ * For pages whose title and description arrive later (a blog post loads from the API):
+ * set the description and share tags once the content is known. The page resolves any admin
+ * override for its path before calling this.
+ */
+export function setPageMeta(m: PageMeta) {
+  if (typeof document === "undefined") return;
+  pageMeta = { ...m, path: currentPath() };
+  applyPageMeta(m, true);
+}
+
 // What index.html ships with, to restore on pages without an override.
 const initial = typeof document === "undefined" ? null : {
   description: document.head.querySelector<HTMLMetaElement>('meta[name="description"]')?.content || "",
@@ -115,11 +145,13 @@ export function SeoOverrides() {
     const o = seo?.[path];
     // Let the page's own effects (document.title) run first.
     const t = setTimeout(() => {
+      const own = pageMeta?.path === path ? pageMeta : null;
       if (o?.title) document.title = o.title;
+      else if (own) document.title = own.title;
       const title = document.title;
-      // No page sets its own description, so it is the override or the site-wide default.
-      const description = o?.description || initial.description;
-      const image = o?.ogImage || initial.ogImage;
+      // The override, else what the page set for itself (blog posts), else the site-wide default.
+      const description = o?.description || own?.description || initial.description;
+      const image = o?.ogImage || own?.image || initial.ogImage;
       meta("name", "description").content = description;
       meta("property", "og:title").content = title;
       meta("name", "twitter:title").content = title;
@@ -127,6 +159,7 @@ export function SeoOverrides() {
       meta("name", "twitter:description").content = description;
       meta("property", "og:image").content = image;
       meta("name", "twitter:image").content = image;
+      meta("property", "og:type").content = own ? "article" : "website";
       const url = `https://aixpertslabs.com${path === "/" ? "/" : path}`;
       meta("property", "og:url").content = url;
       // index.html ships one canonical for the homepage; point it at this page instead.

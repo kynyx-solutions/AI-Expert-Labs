@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { CtaBand, Eyebrow, Section } from "./ui";
 import { readingMinutes, renderMarkdown } from "./lib/markdown";
 import "./lib/blog-prose.css";
+import { setPageMeta, useSiteData } from "./lib/site";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -131,6 +132,7 @@ export function BlogPost() {
   const { slug } = useParams();
   const [post, setPost] = useState<PostFull | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing" | "error">("loading");
+  const seo = useSiteData()?.seo;
 
   useEffect(() => {
     setState("loading");
@@ -150,8 +152,14 @@ export function BlogPost() {
   useEffect(() => {
     if (state === "missing") document.title = "Post not found | AIxperts Labs";
     if (!post) return;
-    document.title = `${post.seoTitle || post.title} | AIxperts Labs`;
-  }, [post, state]);
+    // An admin SEO override for this path wins over the post's own fields.
+    const o = seo?.[`/blog/${post.slug}`];
+    setPageMeta({
+      title: o?.title || `${post.seoTitle || post.title} | AIxperts Labs`,
+      description: o?.description || post.seoDescription || post.excerpt,
+      image: o?.ogImage || (post.coverUrl ? `https://aixpertslabs.com${post.coverUrl}` : undefined),
+    });
+  }, [post, state, seo]);
 
   // Article structured data for Google.
   useEffect(() => {
