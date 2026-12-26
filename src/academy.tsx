@@ -7,6 +7,7 @@ import { courses, curriculumHours, flagship, modules } from "./data/courses";
 import { tracks } from "./data/tracks";
 import { ButtonLink, CtaBand, GlowIcon, GlowLabel, GlowShell, PageHero, Section, SectionHeader, toneAt } from "./ui";
 import { TrackIcon } from "./trackIcons";
+import { Aurora, CountUp } from "./v2/energy";
 
 const batchDetails: [string, string][] = [
   ["Batch types", "Regular (weekday) or weekend"],
@@ -31,7 +32,24 @@ export default function Academy() {
         lead="We teach the tools and workflows our own studio uses to build AI for clients. Every program is hands-on, assessed, and ends with work you can use."
         primary={{ to: "#tracks", label: "Find your track" }}
         secondary={{ to: "#programs", label: `Browse ${courses.length} programs` }}
-      />
+      >
+        <dl className="mt-12 grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-line overflow-hidden rounded-2xl border border-line bg-white/80 backdrop-blur">
+          {[
+            { n: courses.length, s: "", label: "programs" },
+            { n: curriculumHours, s: "", label: "hours of curriculum" },
+            { n: modules.length, s: "", label: "modules in the bank" },
+            { n: tracks.length, s: "", label: "ways to learn" },
+          ].map((x) => (
+            <div key={x.label} className="px-5 py-5 md:px-7">
+              <dt className="sr-only">{x.label}</dt>
+              <dd className="font-display font-semibold text-3xl md:text-4xl tracking-[-0.03em] text-ink">
+                <CountUp to={x.n} suffix={x.s} />
+              </dd>
+              <p className="mt-1 text-[13px] text-slate-500">{x.label}</p>
+            </div>
+          ))}
+        </dl>
+      </PageHero>
 
       {/* ================= FOUR TRACKS ================= */}
       <Section id="tracks" className="scroll-mt-20">
@@ -63,21 +81,44 @@ export default function Academy() {
 
       {/* ================= FLAGSHIP ================= */}
       <Section tone="paper">
-        <div className="rounded-[32px] bg-navy p-8 md:p-12 flex flex-wrap gap-8 items-end justify-between">
-          <div className="max-w-[720px]">
-            <p className="font-mono text-xs uppercase tracking-[0.12em] text-orange-400 mb-4">
-              Flagship · {flagship.hours} hours · {flagship.batchTypes}
-            </p>
-            <h2 className="font-display font-semibold text-3xl md:text-[40px] leading-[1.1] tracking-[-0.02em] text-slate-50">
-              {flagship.title}
-            </h2>
-            <p className="mt-4 text-[17px] leading-relaxed text-slate-400">
-              From AI fundamentals and prompt engineering to no-code automation, AI agents and a capstone project.
-            </p>
+        <div className="relative overflow-hidden rounded-[32px] bg-[#060816] p-8 md:p-12">
+          <Aurora dark />
+          <div aria-hidden="true" className="absolute inset-0 hero-grid opacity-50" />
+          <div className="relative grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-orange-400 mb-4">
+                Flagship program · {flagship.batchTypes}
+              </p>
+              <h2 className="font-display font-semibold text-3xl md:text-[44px] leading-[1.08] tracking-[-0.03em] text-white text-balance">
+                {flagship.title}
+              </h2>
+              <p className="mt-4 text-[17px] leading-relaxed text-slate-400 max-w-[600px]">
+                From AI fundamentals and prompt engineering to no-code automation, AI agents and a capstone project.
+              </p>
+              <div className="mt-8">
+                <ButtonLink to={`/academy/${flagship.slug}`} className="shadow-[0_10px_30px_rgba(249,115,22,0.35)]">
+                  View program <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </ButtonLink>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { n: flagship.hours, label: "hours" },
+                { n: flagship.topics.length, label: "modules" },
+              ].map((x) => (
+                <div key={x.label} className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur">
+                  <p className="font-display font-semibold text-4xl md:text-5xl tracking-[-0.03em] text-white">
+                    <CountUp to={x.n} />
+                  </p>
+                  <p className="mt-1 text-[13px] text-slate-400">{x.label}</p>
+                </div>
+              ))}
+              <div className="col-span-2 rounded-2xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur">
+                <p className="text-[13px] text-slate-400">Ends with</p>
+                <p className="mt-1 font-display font-semibold text-lg text-white">A capstone project and a verifiable certificate</p>
+              </div>
+            </div>
           </div>
-          <ButtonLink to={`/academy/${flagship.slug}`}>
-            View program <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </ButtonLink>
         </div>
       </Section>
 

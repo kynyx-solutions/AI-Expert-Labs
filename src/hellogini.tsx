@@ -42,6 +42,7 @@ export default function HelloGiniPage() {
   return (
     <div className="bg-white">
       <PageHero
+        tone="dark"
         background={{ kind: "video", src: "/video/ai.mp4", overlay: "bg-black/55", inset: true }}
         eyebrow="Product · HelloGini"
         title="Don't type. Say HelloGini."

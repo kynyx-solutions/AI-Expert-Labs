@@ -3,7 +3,7 @@ import { Eyebrow, PageHero, Section } from "./ui";
 import { useContact } from "./lib/site";
 
 /** Header video for the 404 page. */
-const LEGAL_BG = { kind: "video", src: "/video/bh2xv3pb2nrmt0cwzzya1w323r_result_.mp4", overlay: "bg-black/70" } as const;
+const LEGAL_BG = { kind: "video", src: "/video/legal.mp4", overlay: "bg-black/70" } as const;
 
 type Clause = { title: string; body: string };
 

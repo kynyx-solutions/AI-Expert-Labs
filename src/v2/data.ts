@@ -102,15 +102,19 @@ export async function fetchCase(slug: string): Promise<CaseFull | null> {
   return (await r.json()).data;
 }
 
-/**
- * Sample experiments shown until the team adds real ones in the admin.
- * Marked as placeholders wherever they appear.
- */
+/** Default experiments, shown until the team adds its own in the admin. */
 export const SAMPLE_LAB: LabItem[] = [
   { id: "s1", stage: "research", capability: "voice-ai", link: "", title: "Voice agents in Bhojpuri and Maithili", summary: "Speech models that understand the regional languages callers actually use." },
   { id: "s2", stage: "pilot", capability: "agentic-ai", link: "", title: "GST invoice agent", summary: "Reads vendor invoices, checks GST details and posts them to the books." },
-  { id: "s3", stage: "live", capability: "agentic-ai", link: "", title: "MCP connectors for Indian business apps", summary: "Let AI agents work safely inside the tools Indian teams already use." },
+  { id: "s3", stage: "research", capability: "agentic-ai", link: "", title: "MCP connectors for Indian business apps", summary: "Let AI agents work safely inside the tools Indian teams already use." },
 ];
 
-/** Model and tool names; to be confirmed by the team before launch. */
-export const WORKS_WITH = ["Claude", "GPT", "Gemini", "Llama", "Whisper", "ElevenLabs", "LangGraph", "n8n", "MCP", "Postgres + pgvector"];
+/** What we build with, grouped. We pick per project: hosted or open-source, cloud or on-premise. */
+export const STACK: { group: string; items: string[] }[] = [
+  { group: "Models", items: ["Claude", "GPT", "Gemini", "Llama", "Mistral", "DeepSeek", "Qwen", "Sarvam"] },
+  { group: "Voice & speech", items: ["Whisper", "Deepgram", "ElevenLabs", "Google Speech", "LiveKit", "Twilio", "Exotel"] },
+  { group: "Agents & automation", items: ["LangGraph", "CrewAI", "OpenAI Agents SDK", "MCP", "n8n", "Temporal"] },
+  { group: "Data & retrieval", items: ["Postgres + pgvector", "Qdrant", "Pinecone", "Elasticsearch", "Redis", "BigQuery"] },
+  { group: "Languages", items: ["Python", "TypeScript", "Go", "Java", "Kotlin", "Swift", "Dart", "SQL"] },
+  { group: "Apps & cloud", items: ["React", "Next.js", "React Native", "Flutter", "Node.js", "FastAPI", "AWS", "GCP", "Azure", "Docker", "Kubernetes"] },
+];

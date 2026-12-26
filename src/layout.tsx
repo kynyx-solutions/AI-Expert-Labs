@@ -1,6 +1,28 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ArrowRight, Check, ChevronDown, Menu, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  Briefcase,
+  Check,
+  ChevronDown,
+  Code2,
+  Factory,
+  FileSearch,
+  GraduationCap,
+  Laptop,
+  Mail,
+  Menu,
+  Mic,
+  NotebookPen,
+  PhoneCall,
+  School,
+  Sparkles,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { useAnnouncement, useContact, useSocialLinks } from "./lib/site";
 import logo from "./assets/logo/logo.png";
@@ -17,36 +39,103 @@ export const CONTACT = {
   whatsapp: "https://wa.me/919811263046",
 };
 
-type MenuLink = { to: string; label: string; note: string };
-type NavItem = { to: string; label: string } | { label: string; menu: MenuLink[]; match: (path: string) => boolean };
+type Accent = "orange" | "violet" | "blue" | "pink" | "emerald" | "slate";
+type MenuLink = { to: string; label: string; note: string; icon: LucideIcon; accent: Accent };
+type Menu = { label: string; intro: string; all?: { to: string; label: string }; links: MenuLink[]; match: (path: string) => boolean };
+type NavItem = { to: string; label: string } | Menu;
+
+/** Icon chip and top bar colours for the menu cards. */
+const ACCENTS: Record<Accent, { chip: string; bar: string }> = {
+  orange: { chip: "bg-orange-50 text-orange-600", bar: "from-orange-500 to-amber-400" },
+  violet: { chip: "bg-violet-50 text-violet-600", bar: "from-violet-500 to-fuchsia-400" },
+  blue: { chip: "bg-blue-50 text-blue-600", bar: "from-blue-500 to-cyan-400" },
+  pink: { chip: "bg-pink-50 text-pink-600", bar: "from-pink-500 to-rose-400" },
+  emerald: { chip: "bg-emerald-50 text-emerald-600", bar: "from-emerald-500 to-teal-400" },
+  slate: { chip: "bg-slate-100 text-slate-700", bar: "from-slate-500 to-slate-300" },
+};
+
+const CAPABILITY_LOOK: Record<string, { icon: LucideIcon; accent: Accent }> = {
+  "voice-ai": { icon: PhoneCall, accent: "orange" },
+  "agentic-ai": { icon: Bot, accent: "violet" },
+  "llm-apps": { icon: FileSearch, accent: "blue" },
+  "generative-ai": { icon: Sparkles, accent: "pink" },
+};
+
+const TRACK_LOOK: Record<string, { icon: LucideIcon; accent: Accent }> = {
+  industries: { icon: Factory, accent: "orange" },
+  corporate: { icon: Briefcase, accent: "violet" },
+  institutes: { icon: School, accent: "blue" },
+  internships: { icon: Laptop, accent: "pink" },
+};
 
 const academyLinks: MenuLink[] = [
-  { to: "/academy", label: "Academy overview", note: "All tracks and programs" },
-  ...tracks.map((t) => ({ to: t.path, label: t.name, note: t.short })),
+  { to: "/academy", label: "Academy overview", note: "All tracks and programs", icon: GraduationCap, accent: "emerald" },
+  ...tracks.map((t) => ({ to: t.path, label: t.name, note: t.short, ...TRACK_LOOK[t.id] })),
 ];
 
 const capabilityLinks: MenuLink[] = [
-  ...capabilities.map((c) => ({ to: c.path, label: c.name, note: c.short })),
-  { to: "/services", label: "Software, apps & consulting", note: "The product around the AI" },
+  ...capabilities.map((c) => ({ to: c.path, label: c.name, note: c.short, ...CAPABILITY_LOOK[c.id] })),
+  { to: "/services", label: "Software, apps & consulting", note: "The product around the AI", icon: Code2, accent: "slate" },
 ];
 
 const companyLinks: MenuLink[] = [
-  { to: "/about", label: "About", note: "Who we are and how we work" },
-  { to: "/hellogini", label: "HelloGini", note: "Our voice-first product" },
-  { to: "/blog", label: "Blog", note: "Notes on what we build and learn" },
-  { to: "/contact", label: "Contact", note: "Email, phone and WhatsApp" },
+  { to: "/about", label: "About", note: "Who we are and how we work", icon: Users, accent: "orange" },
+  { to: "/hellogini", label: "HelloGini", note: "Our voice-first product", icon: Mic, accent: "violet" },
+  { to: "/blog", label: "Field notes", note: "Notes on what we build and learn", icon: NotebookPen, accent: "blue" },
+  { to: "/contact", label: "Contact", note: "Email, phone and WhatsApp", icon: Mail, accent: "emerald" },
 ];
 
 const isAcademyPath = (p: string) => p.startsWith("/academy") || p.startsWith("/enroll") || tracks.some((t) => p === t.path);
 
 // One order for desktop and mobile.
 const NAV: NavItem[] = [
-  { label: "Capabilities", menu: capabilityLinks, match: (p) => p.startsWith("/capabilities") || p === "/services" },
+  {
+    label: "Capabilities",
+    intro: "AI that talks, reasons, writes and acts, built into your tools.",
+    all: { to: "/capabilities", label: "All capabilities" },
+    links: capabilityLinks,
+    match: (p) => p.startsWith("/capabilities") || p === "/services",
+  },
   { to: "/work", label: "Work" },
   { to: "/lab", label: "Lab" },
-  { label: "Academy", menu: academyLinks, match: isAcademyPath },
-  { label: "Company", menu: companyLinks, match: (p) => companyLinks.some((l) => p.startsWith(l.to)) },
+  {
+    label: "Academy",
+    intro: "Learn AI from the team that ships it.",
+    all: { to: "/academy#programs", label: "Browse all programs" },
+    links: academyLinks,
+    match: isAcademyPath,
+  },
+  {
+    label: "Company",
+    intro: "The people, the product and how to reach us.",
+    all: { to: "/consultation", label: "Book a free call" },
+    links: companyLinks,
+    match: (p) => companyLinks.some((l) => p.startsWith(l.to)),
+  },
 ];
+
+/** A menu link as a card: icon, title and one line, with a colour bar on hover. */
+function MenuCard({ l, onPick }: { l: MenuLink; onPick: () => void }) {
+  const a = ACCENTS[l.accent];
+  const Icon = l.icon;
+  return (
+    <Link
+      to={l.to}
+      onClick={onPick}
+      className="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-transparent hover:shadow-[0_18px_40px_-18px_rgba(15,23,42,0.35)]"
+    >
+      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-0 transition group-hover/card:opacity-100 ${a.bar}`} />
+      <span className="flex items-center justify-between">
+        <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${a.chip}`}>
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <ArrowUpRight className="h-4 w-4 text-slate-300 transition group-hover/card:text-ink" aria-hidden="true" />
+      </span>
+      <span className="mt-4 block font-display text-[16px] font-semibold leading-snug text-ink">{l.label}</span>
+      <span className="mt-1 block text-[13px] leading-snug text-slate-500">{l.note}</span>
+    </Link>
+  );
+}
 
 const linkTone = (active: boolean, light: boolean) =>
   light
@@ -120,6 +209,7 @@ function ConsultPopup({ onClose }: { onClose: () => void }) {
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [deskMenu, setDeskMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [consult, setConsult] = useState(false);
   const [overHero, setOverHero] = useState(false);
@@ -148,6 +238,7 @@ export function Navbar() {
   useEffect(() => {
     setOpen(false);
     setOpenMenu(null);
+    setDeskMenu(null);
   }, [pathname]);
 
   const announcement = useAnnouncement();
@@ -161,7 +252,11 @@ export function Navbar() {
             ? "bg-gradient-to-b from-black/40 to-transparent border-b border-transparent"
             : light
               ? "bg-[#04060e]/80 backdrop-blur-xl border-b border-white/[0.06]"
-              : `bg-white/95 backdrop-blur border-b ${scrolled ? "border-line shadow-[0_8px_30px_rgba(5,8,22,0.06)]" : "border-transparent"}`
+              : open
+                ? "bg-white border-b border-line"
+                : scrolled
+                  ? "bg-white/85 backdrop-blur-xl backdrop-saturate-150 border-b border-line/70 shadow-[0_8px_30px_rgba(5,8,22,0.06)]"
+                  : "bg-transparent border-b border-transparent"
         }`}
       >
         {showBar && announcement.announcement && (
@@ -194,23 +289,53 @@ export function Navbar() {
 
           <div className="hidden lg:flex items-center gap-8">
             {NAV.map((item) =>
-              "menu" in item ? (
-                <div key={item.label} className="relative group">
+              "links" in item ? (
+                <div
+                  key={item.label}
+                  className="flex h-20 items-center"
+                  onMouseEnter={() => setDeskMenu(item.label)}
+                  onMouseLeave={() => setDeskMenu(null)}
+                  onFocus={() => setDeskMenu(item.label)}
+                  onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDeskMenu(null)}
+                  onKeyDown={(e) => e.key === "Escape" && setDeskMenu(null)}
+                >
                   <button
                     type="button"
-                    className={`flex items-center gap-1 text-[15px] font-medium transition ${linkTone(item.match(pathname), light)}`}
+                    className={`flex items-center gap-1 text-[15px] font-medium transition ${linkTone(item.match(pathname) || deskMenu === item.label, light)}`}
                     aria-haspopup="true"
+                    aria-expanded={deskMenu === item.label}
+                    onClick={() => setDeskMenu((v) => (v === item.label ? null : item.label))}
                   >
-                    {item.label} <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                    {item.label}
+                    <ChevronDown className={`w-4 h-4 transition ${deskMenu === item.label ? "rotate-180" : ""}`} aria-hidden="true" />
                   </button>
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition">
-                    <div className="w-[400px] bg-white rounded-3xl border border-line shadow-[0_24px_60px_rgba(5,8,22,0.18)] p-2">
-                      {item.menu.map((l) => (
-                        <Link key={l.to} to={l.to} className="block rounded-2xl px-4 py-3 hover:bg-paper transition">
-                          <span className="block text-[15px] font-medium text-ink">{l.label}</span>
-                          <span className="block text-[13px] text-slate-500 mt-0.5">{l.note}</span>
-                        </Link>
-                      ))}
+                  <div
+                    className={`absolute inset-x-0 top-full transition duration-200 ${
+                      deskMenu === item.label ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
+                    }`}
+                  >
+                    <div className="border-y border-line bg-white shadow-[0_30px_60px_-30px_rgba(5,8,22,0.35)]">
+                      <div className="mx-auto grid max-w-[1200px] gap-8 px-6 py-7 sm:px-8 lg:grid-cols-[220px_1fr]">
+                        <div className="flex flex-col">
+                          <p className="font-mono text-xs uppercase tracking-[0.14em] text-orange-600">{item.label}</p>
+                          <p className="mt-3 font-display text-xl font-semibold leading-snug text-ink">{item.intro}</p>
+                          {item.all && (
+                            <Link
+                              to={item.all.to}
+                              onClick={() => setDeskMenu(null)}
+                              className="group/all mt-auto inline-flex items-center gap-1.5 pt-5 text-[14px] font-semibold text-ink hover:text-orange-600"
+                            >
+                              {item.all.label}
+                              <ArrowRight className="h-4 w-4 transition group-hover/all:translate-x-0.5" aria-hidden="true" />
+                            </Link>
+                          )}
+                        </div>
+                        <div className={`grid gap-3 ${item.links.length >= 5 ? "grid-cols-5" : "grid-cols-4"}`}>
+                          {item.links.map((l) => (
+                            <MenuCard key={l.to} l={l} onPick={() => setDeskMenu(null)} />
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -247,7 +372,7 @@ export function Navbar() {
         {open && (
           <div className="lg:hidden bg-white border-t border-line px-6 py-5 max-h-[calc(100vh-80px)] overflow-y-auto">
             {NAV.map((item) =>
-              "menu" in item ? (
+              "links" in item ? (
                 <div key={item.label}>
                   <button
                     type="button"
@@ -258,12 +383,18 @@ export function Navbar() {
                     {item.label} <ChevronDown className={`w-4 h-4 transition ${openMenu === item.label ? "rotate-180" : ""}`} aria-hidden="true" />
                   </button>
                   {openMenu === item.label && (
-                    <div className="py-2 border-b border-slate-100">
-                      {item.menu.map((l) => (
-                        <Link key={l.to} to={l.to} className="block py-2.5 pl-4 text-[15px] text-slate-600">
-                          {l.label}
-                        </Link>
-                      ))}
+                    <div className="grid grid-cols-2 gap-2 py-3 border-b border-slate-100">
+                      {item.links.map((l) => {
+                        const Icon = l.icon;
+                        return (
+                          <Link key={l.to} to={l.to} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-3">
+                            <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${ACCENTS[l.accent].chip}`}>
+                              <Icon className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <span className="text-[14px] font-semibold leading-snug text-ink">{l.label}</span>
+                          </Link>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -314,7 +445,7 @@ export function Footer() {
       title: "Company",
       links: [
         ["/about", "About"],
-        ["/blog", "Blog"],
+        ["/blog", "Field notes"],
         ["/contact", "Contact"],
         ["/privacy", "Privacy policy"],
         ["/terms", "Terms of service"],

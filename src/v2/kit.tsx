@@ -3,7 +3,7 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, PhoneCall } from "lucide-react";
 
 export function SitePage({ children }: { children: ReactNode }) {
   return <div className="bg-white text-slate-600">{children}</div>;
@@ -16,7 +16,7 @@ export function Tag({ children, className = "" }: { children: ReactNode; classNa
 
 export function Section({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={`relative px-6 sm:px-8 py-20 md:py-28 ${className}`}>
+    <section id={id} className={`relative px-6 sm:px-8 py-12 md:py-16 ${className}`}>
       <div className="relative max-w-[1200px] mx-auto">{children}</div>
     </section>
   );
@@ -34,7 +34,7 @@ export function Heading({
   center?: boolean;
 }) {
   return (
-    <div className={`mb-12 md:mb-16 ${center ? "text-center mx-auto max-w-[760px]" : "max-w-[820px]"}`}>
+    <div className={`mb-10 md:mb-12 ${center ? "text-center mx-auto max-w-[760px]" : "max-w-[820px]"}`}>
       {tag && <Tag className="mb-5">{tag}</Tag>}
       <h2 className="font-display font-semibold text-[34px] md:text-[52px] leading-[1.04] tracking-[-0.03em] text-ink text-balance">{title}</h2>
       {lead && <p className="mt-5 text-[17px] md:text-lg leading-relaxed text-slate-600 max-w-[640px]">{lead}</p>}
@@ -89,18 +89,6 @@ export function Chip({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Marks content we are waiting for from the client. Visible on purpose in the preview,
- * so nobody mistakes a sample for a real claim.
- */
-export function Placeholder({ children = "Placeholder: replace with real content" }: { children?: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-amber-400 bg-amber-50 px-2.5 py-1 font-mono text-[11px] text-amber-700">
-      ◌ {children}
-    </span>
-  );
-}
-
 /** Soft glows and a faint grid behind heroes. */
 export function StageBackdrop() {
   return (
@@ -111,7 +99,44 @@ export function StageBackdrop() {
   );
 }
 
-/** Final call to action, large type. */
+const CALL_POINTS = [
+  "Tell us the task your team repeats every day.",
+  "We map it to voice, an agent, an LLM app or plain software.",
+  "You leave with a clear build plan and next steps.",
+];
+
+/** The right-hand card of a closing call to action: what the free call gives you. */
+export function CallCard({ dark = false }: { dark?: boolean }) {
+  return (
+    <div
+      className={`relative rounded-[28px] border p-7 md:p-8 backdrop-blur ${
+        dark ? "border-white/10 bg-white/[0.05]" : "border-line bg-white/85 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.3)]"
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-[0_10px_30px_rgba(249,115,22,0.35)]">
+          <PhoneCall className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div>
+          <p className={`font-display font-semibold text-lg ${dark ? "text-white" : "text-ink"}`}>Free 30-minute call</p>
+          <p className={`text-[13px] ${dark ? "text-slate-400" : "text-slate-500"}`}>With an engineer, not a salesperson</p>
+        </div>
+      </div>
+      <ul className={`mt-6 space-y-4 border-t pt-6 ${dark ? "border-white/10" : "border-line"}`}>
+        {CALL_POINTS.map((t) => (
+          <li key={t} className={`flex gap-3 text-[15px] leading-relaxed ${dark ? "text-slate-300" : "text-slate-700"}`}>
+            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${dark ? "bg-emerald-400/15 text-emerald-300" : "bg-emerald-50 text-emerald-600"}`}>
+              <Check className="h-3 w-3" aria-hidden="true" />
+            </span>
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Final call to action, large type, with the call card on the right. */
 export function BigCta({
   title,
   text,
@@ -124,41 +149,23 @@ export function BigCta({
   secondary?: Btn;
 }) {
   return (
-    <Section className="pt-6">
-      <div className="relative overflow-hidden rounded-[36px] border border-line px-8 py-16 md:px-16 md:py-24">
+    <Section className="!pt-0">
+      <div className="relative overflow-hidden rounded-[36px] border border-line px-7 py-12 md:px-14 md:py-16">
         <div aria-hidden="true" className="absolute inset-0 light-stage" />
         <div aria-hidden="true" className="absolute inset-0 light-grid" />
-        <div className="relative max-w-[820px]">
-          <h2 className="font-display font-semibold text-[40px] md:text-[68px] leading-[1] tracking-[-0.035em] text-ink text-balance">{title}</h2>
-          <p className="mt-6 text-lg text-slate-600 max-w-[560px]">{text}</p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <PrimaryButton {...primary} />
-            {secondary && <GhostButton {...secondary} />}
+        <div className="relative grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          <div>
+            <h2 className="font-display font-semibold text-[38px] md:text-[56px] leading-[1.02] tracking-[-0.035em] text-ink text-balance">{title}</h2>
+            <p className="mt-6 text-lg text-slate-600 max-w-[560px]">{text}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <PrimaryButton {...primary} />
+              {secondary && <GhostButton {...secondary} />}
+            </div>
           </div>
+          <CallCard />
         </div>
       </div>
     </Section>
-  );
-}
-
-/** Empty case study, shown until the client sends a real one. */
-export function CaseSlot({ sector }: { sector: string }) {
-  return (
-    <Panel className="p-6 md:p-7 flex flex-col">
-      <div>
-        <Placeholder>Case study: add client details</Placeholder>
-      </div>
-      <p className="mt-6 font-mono text-xs text-slate-500">Client name · {sector}</p>
-      <p className="mt-2 font-display font-semibold text-xl text-ink leading-snug">Headline result, e.g. what changed and by how much.</p>
-      <dl className="mt-6 grid grid-cols-2 gap-3">
-        {["Before", "After"].map((k) => (
-          <div key={k} className="rounded-2xl border border-dashed border-line-strong bg-paper p-4">
-            <dt className="font-mono text-[11px] uppercase tracking-wider text-slate-500">{k}</dt>
-            <dd className="mt-1 font-display text-2xl text-slate-300">00</dd>
-          </div>
-        ))}
-      </dl>
-    </Panel>
   );
 }
 

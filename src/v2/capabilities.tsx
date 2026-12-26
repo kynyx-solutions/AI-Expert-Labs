@@ -4,7 +4,8 @@ import { ArrowUpRight, Check } from "lucide-react";
 import { capabilities, capabilityById, type Capability } from "../data/capabilities";
 import { AgentDemo } from "../homeServices";
 import { useCases } from "./data";
-import { CaseGrid, HelloGiniFeature } from "./work";
+import { SavingsCalculator } from "./calculator";
+import { CaseGrid, FeaturedWork } from "./work";
 import { NotFound } from "../legal";
 import { CapabilityDemo } from "./demos";
 import { BigCta, Chip, SitePage, GhostButton, Heading, Panel, PrimaryButton, Section, StageBackdrop, Tag, TextLink } from "./kit";
@@ -60,7 +61,7 @@ export function CapabilitiesIndex() {
           <div className={`grid gap-12 lg:grid-cols-2 items-center ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
             <div>
               <Tag className="mb-5">
-                {c.index} · {c.name}
+                {c.name}
               </Tag>
               <h2 className="font-display font-semibold text-[32px] md:text-[44px] leading-[1.05] tracking-[-0.03em] text-ink text-balance">{c.title}</h2>
               <p className="mt-5 text-[17px] leading-relaxed text-slate-600">{c.lead}</p>
@@ -107,13 +108,17 @@ export function CapabilitiesIndex() {
 
 /* ---------- /capabilities/:slug ---------- */
 
-function ProofBlock({ c }: { c: Capability }) {
+function ProofSection({ c }: { c: Capability }) {
   const { data: cases, loading } = useCases(c.id);
+  if (!c.proof && (loading || !cases.length)) return null;
   return (
-    <div className="grid gap-5">
-      {c.proof && <HelloGiniFeature />}
-      {!loading && <CaseGrid cases={cases.slice(0, 3)} fill={c.proof ? 0 : 2} sector={c.name} />}
-    </div>
+    <Section className="pt-0">
+      <Heading tag="Proof" title={c.proof ? "Already running in production." : "Recent work."} />
+      <div className="grid gap-5">
+        {c.proof && <FeaturedWork />}
+        <CaseGrid cases={cases.slice(0, 3)} />
+      </div>
+    </Section>
   );
 }
 
@@ -147,9 +152,9 @@ export function CapabilityPage() {
 
       <section className="border-y border-line px-6 sm:px-8 py-10">
         <ul className="max-w-[1200px] mx-auto grid gap-6 md:grid-cols-3">
-          {c.problems.map((p, i) => (
+          {c.problems.map((p) => (
             <li key={p} className="flex gap-4">
-              <span className="font-mono text-xs text-slate-400 pt-1">0{i + 1}</span>
+              <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" />
               <p className="text-[16px] leading-relaxed text-slate-700">{p}</p>
             </li>
           ))}
@@ -159,10 +164,10 @@ export function CapabilityPage() {
       <Section id="builds" className="scroll-mt-20">
         <Heading tag="What we build" title={`${c.name}, done properly.`} />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {c.builds.map((b, i) => (
+          {c.builds.map((b) => (
             <Panel key={b.title} className="p-6 md:p-7">
-              <span className="font-mono text-[11px] text-orange-600">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-3 font-display font-semibold text-xl text-ink">{b.title}</h3>
+              <span aria-hidden="true" className="block h-1 w-8 rounded-full bg-orange-500" />
+              <h3 className="mt-4 font-display font-semibold text-xl text-ink">{b.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{b.text}</p>
             </Panel>
           ))}
@@ -206,10 +211,14 @@ export function CapabilityPage() {
         </Panel>
       </Section>
 
-      <Section className="pt-0">
-        <Heading tag="Proof" title={c.proof ? "Already running in production." : "Recent work."} />
-        <ProofBlock c={c} />
-      </Section>
+      {(c.id === "voice-ai" || c.id === "agentic-ai") && (
+        <Section className="border-t border-line">
+          <Heading tag="Savings calculator" title="What would this save your team?" lead="Pick a task, set your numbers, and see the hours and rupees you could get back each month." />
+          <SavingsCalculator />
+        </Section>
+      )}
+
+      <ProofSection c={c} />
 
       <Section className="border-t border-line">
         <Tag className="mb-8">Other capabilities</Tag>
@@ -217,8 +226,7 @@ export function CapabilityPage() {
           {others.map((o) => (
             <li key={o.id}>
               <Link to={o.path} className="group block h-full rounded-[24px] border border-line bg-paper p-6 transition hover:border-orange-300 hover:bg-white">
-                <span className="font-mono text-[11px] text-orange-600">{o.index}</span>
-                <span className="mt-2 flex items-center justify-between font-display font-semibold text-xl text-ink">
+                <span className="flex items-center justify-between font-display font-semibold text-xl text-ink">
                   {o.name}
                   <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:text-orange-300" aria-hidden="true" />
                 </span>

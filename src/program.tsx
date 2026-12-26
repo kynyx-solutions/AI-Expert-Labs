@@ -16,7 +16,7 @@ const included = [
 /** Fee and enroll card shown beside the hero on every program page. */
 function EnrollCard({ slug, cta }: { slug: string; cta: string }) {
   return (
-    <aside className="bg-white text-slate-900 rounded-3xl p-6 md:p-8 shadow-2xl">
+    <aside className="bg-white text-slate-900 rounded-[28px] border border-line p-6 md:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_24px_60px_rgba(15,23,42,0.10)]">
       <p className="text-sm text-slate-500">Program fee &amp; next batch</p>
       <p className="text-2xl font-semibold mt-1">Shared by our team</p>
       <p className="text-sm text-slate-500 mt-1">We confirm the fee and start date on WhatsApp after you enroll.</p>
@@ -57,10 +57,10 @@ function CoursePage({ course }: { course: Course }) {
           <div>
             <div className="flex flex-wrap gap-2 mb-5">
               <span className="text-xs font-semibold bg-orange-500 text-white px-3 py-1 rounded-full">{course.level}</span>
-              <span className="text-xs font-semibold border border-white/30 px-3 py-1 rounded-full">{category.title}</span>
+              <span className="text-xs font-semibold border border-line-strong bg-white text-slate-700 px-3 py-1 rounded-full">{category.title}</span>
             </div>
-            <h1 className="font-display text-4xl md:text-6xl font-semibold leading-[1.05] text-white tracking-[-0.02em]">{course.title}</h1>
-            <p className="mt-6 text-lg md:text-xl text-slate-200 max-w-2xl">{d?.summary ?? course.blurb}</p>
+            <h1 className="font-display text-4xl md:text-6xl font-semibold leading-[1.04] text-ink tracking-[-0.035em]">{course.title}</h1>
+            <p className="mt-6 text-lg md:text-xl text-slate-600 max-w-2xl">{d?.summary ?? course.blurb}</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
               <StatBox label="Duration" value={course.duration} />
               <StatBox label="Level" value={course.level} />
@@ -195,10 +195,10 @@ function FlagshipPage() {
           <div>
             <div className="flex flex-wrap gap-2 mb-5">
               <span className="text-xs font-semibold bg-orange-500 text-white px-3 py-1 rounded-full">Flagship program</span>
-              <span className="text-xs font-semibold border border-white/30 px-3 py-1 rounded-full">Certificate included</span>
+              <span className="text-xs font-semibold border border-line-strong bg-white text-slate-700 px-3 py-1 rounded-full">Certificate included</span>
             </div>
-            <h1 className="font-display text-4xl md:text-5xl font-semibold leading-[1.05] text-white tracking-[-0.02em]">{flagship.title}</h1>
-            <p className="mt-6 text-lg md:text-xl text-slate-200 max-w-2xl">
+            <h1 className="font-display text-4xl md:text-5xl font-semibold leading-[1.04] text-ink tracking-[-0.035em]">{flagship.title}</h1>
+            <p className="mt-6 text-lg md:text-xl text-slate-600 max-w-2xl">
               A {flagship.hours}-hour, hands-on program that takes you from AI basics to automating real
               business work, ending with a project and a certificate.
             </p>

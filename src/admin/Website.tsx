@@ -169,7 +169,6 @@ const STATIC_PAGES: [string, string][] = [
   ["/corporate", "Corporate training"],
   ["/institute", "Institutes & colleges"],
   ["/internships", "Internships"],
-  ["/school", "Schools"],
   ["/enroll", "Enroll"],
   ["/blog", "Blog"],
   ["/privacy", "Privacy policy"],

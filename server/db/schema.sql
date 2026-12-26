@@ -301,6 +301,13 @@ create table if not exists admin_login_attempts (
   count integer not null default 0
 );
 
+-- Site assistant messages per visitor IP (limits running cost)
+create table if not exists assistant_usage (
+  ip text primary key,
+  first_at timestamptz not null default now(),
+  count integer not null default 0
+);
+
 /* ── updated_at triggers and Row Level Security ──────────── */
 
 do $$
@@ -315,7 +322,7 @@ begin
 
   foreach t in array array['contacts', 'submissions', 'enrollments', 'certificates', 'batches', 'batch_members',
                            'message_templates', 'messages', 'media', 'blog_posts', 'case_studies', 'lab_items', 'site_content', 'seo_pages',
-                           'seo_keywords', 'settings', 'admin_login_attempts']
+                           'seo_keywords', 'settings', 'admin_login_attempts', 'assistant_usage']
   loop
     execute format('alter table %I enable row level security', t);
   end loop;

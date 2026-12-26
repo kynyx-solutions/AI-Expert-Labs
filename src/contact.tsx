@@ -136,7 +136,7 @@ const Contact: React.FC = () => {
     <div className="bg-white">
       <PageHero
         centered
-        background={{ kind: "video", src: "/video/yxdnwa81sxrmw0cwzzz8smvt9c_result_.mp4", overlay: "bg-black/70" }}
+        background={{ kind: "video", src: "/video/contact.mp4", overlay: "bg-black/70" }}
         eyebrow="Contact"
         title="Tell us what you're working on."
         lead="Send a few lines about your project or question. We reply within one working day."

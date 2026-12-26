@@ -1,6 +1,7 @@
 {
   "redirects": [
-    { "source": "/portfolio", "destination": "/work", "permanent": true }
+    { "source": "/portfolio", "destination": "/work", "permanent": true },
+    { "source": "/school", "destination": "/institute", "permanent": true }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },

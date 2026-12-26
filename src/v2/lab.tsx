@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { CAPABILITY_LABEL, SAMPLE_LAB, STAGE, WORKS_WITH, useLab, useRecentPosts, type LabItem } from "./data";
-import { BigCta, Chip, Heading, Panel, Placeholder, Section, SitePage, StageBackdrop, Tag } from "./kit";
+import { motion } from "motion/react";
+import { CAPABILITY_LABEL, SAMPLE_LAB, STACK, STAGE, useLab, useRecentPosts, type LabItem } from "./data";
+import { BigCta, Heading, Panel, Section, SitePage, StageBackdrop, Tag } from "./kit";
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
@@ -33,25 +34,43 @@ export function LabCard({ item }: { item: LabItem }) {
   );
 }
 
-/** The team's experiments, or the samples (clearly marked) until real ones are added in the admin. */
+/** The team's experiments from the admin, or the default set until some are added. */
 export function useLabOrSamples() {
   const { data, loading } = useLab();
   const sample = !loading && data.length === 0;
   return { items: sample ? SAMPLE_LAB : data, sample, loading };
 }
 
-export function WorksWith() {
+/** Models, tools and languages we build with, grouped. `dark` for navy backgrounds. */
+export function StackGrid({ dark = false }: { dark?: boolean }) {
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center gap-5">
-      <p className="font-mono text-xs uppercase tracking-[0.14em] text-slate-500 shrink-0">Works with</p>
-      <ul className="flex flex-wrap gap-2">
-        {WORKS_WITH.map((w) => (
-          <li key={w}>
-            <Chip>{w}</Chip>
-          </li>
-        ))}
-      </ul>
-      <Placeholder>Confirm the tools the team uses</Placeholder>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {STACK.map((g, gi) => (
+        <motion.div
+          key={g.group}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5, delay: (gi % 3) * 0.08 }}
+          className={`rounded-[22px] border p-6 ${dark ? "border-white/10 bg-white/[0.03]" : "border-line bg-white"}`}
+        >
+          <p className={`font-mono text-[11px] uppercase tracking-[0.14em] ${dark ? "text-orange-400" : "text-orange-600"}`}>{g.group}</p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {g.items.map((w) => (
+              <li
+                key={w}
+                className={`rounded-full border px-3 py-1.5 text-[13px] transition ${
+                  dark
+                    ? "border-white/10 bg-white/[0.04] text-slate-200 hover:border-orange-400/60 hover:bg-orange-400/10 hover:text-white"
+                    : "border-line bg-paper text-slate-700 hover:border-orange-300 hover:text-ink"
+                }`}
+              >
+                {w}
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      ))}
     </div>
   );
 }
@@ -59,7 +78,7 @@ export function WorksWith() {
 const FILTERS: ("all" | LabItem["stage"])[] = ["all", "live", "pilot", "research"];
 
 export default function LabPage() {
-  const { items, sample, loading } = useLabOrSamples();
+  const { items, loading } = useLabOrSamples();
   const { data: posts } = useRecentPosts(3);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
 
@@ -83,7 +102,7 @@ export default function LabPage() {
               Experiments, pilots and things already live. New capabilities start here before they reach client work.
             </p>
             <dl className="mt-10 flex flex-wrap gap-3">
-              {(["live", "pilot", "research"] as const).map((s) => (
+              {(["live", "pilot", "research"] as const).filter((s) => items.some((i) => i.stage === s)).map((s) => (
                 <div key={s} className={`rounded-2xl border px-5 py-3 ${STAGE[s].cls}`}>
                   <dt className="font-mono text-[11px] uppercase tracking-wider">{STAGE[s].label}</dt>
                   <dd className="font-display font-semibold text-2xl">{items.filter((i) => i.stage === s).length}</dd>
@@ -111,7 +130,6 @@ export default function LabPage() {
               </button>
             ))}
           </div>
-          {sample && <Placeholder>Sample experiments: add real ones in the admin</Placeholder>}
         </div>
         {!loading && (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -124,8 +142,8 @@ export default function LabPage() {
       </Section>
 
       <Section className="bg-paper/70 border-y border-line">
-        <Heading tag="Our toolbox" title="Models and tools we build with." lead="We pick what fits each job, hosted or open-source, based on cost, privacy, speed and language support." />
-        <WorksWith />
+        <Heading tag="Our toolbox" title="Any model. Any stack." lead="We work across every major model, speech engine, agent framework and language, and pick what fits each job: hosted or open-source, cloud or on-premise, based on cost, privacy, speed and language." />
+        <StackGrid />
       </Section>
 
       {posts.length > 0 && (

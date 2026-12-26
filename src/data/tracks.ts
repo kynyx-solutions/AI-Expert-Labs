@@ -30,6 +30,8 @@ export interface Track {
   offer: string[];
   /** Catalogue programs to show as starting points. */
   programs?: { title: string; intro: string; cats?: CategoryId[]; slugs?: string[] };
+  /** Modules grouped by learner level (schools and colleges). */
+  levels?: { level: string; intro: string; modules: { title: string; desc: string; duration: string; highlights: string[] }[] }[];
   /** Used instead of programs when there is no course list (internships). */
   roles?: { title: string; text: string; skills: string }[];
   steps: { title: string; text: string }[];
@@ -190,38 +192,67 @@ export const tracks: Track[] = [
     id: "institutes",
     path: "/institute",
     index: "03",
-    name: "Institutes & colleges",
-    short: "Job-ready vocational courses run on your campus, with projects.",
-    docTitle: "Job-Ready Courses for Institutes | AIxperts Academy",
+    name: "Schools & colleges",
+    short: "AI and job-ready courses for schools, colleges and skill centres.",
+    docTitle: "AI Courses for Schools, Colleges and Institutes | AIxperts Academy",
     hero: {
-      title: "Job-ready AI and tech courses for your students.",
-      lead: "Vocational programs that colleges, universities and training institutes run alongside their curriculum. Students learn current tools, build real projects and prepare for interviews.",
-      primary: "Bring a program to my institute",
+      title: "AI and job-ready courses for schools, colleges and skill centres.",
+      lead: "From a first look at AI in school to job-ready skills in college. We bring the modules, the trainers and the projects, and fit them around your timetable.",
+      primary: "Bring a program to my institution",
     },
     glance: [
-      ["Built for", "Colleges, universities, ITIs and training institutes"],
-      ["Focus", "Employable skills and portfolio projects"],
-      ["Length", "2-day workshops to 15-day programs"],
-      ["Batches", "Regular (weekday) or weekend"],
+      ["Built for", "Schools, colleges, universities, ITIs and skill centres"],
+      ["Levels", "K-12, higher education and vocational"],
+      ["Focus", "Hands-on skills and portfolio projects"],
+      ["Length", "2-day workshops to semester-long tracks"],
       ["Assessment", "Graded evaluation and capstone"],
     ],
-    audienceTitle: "Programs for every kind of institute.",
+    audienceTitle: "Programs for every kind of institution.",
     audience: [
-      { title: "Engineering and technical colleges", text: "AI, machine learning, data and cloud courses with hands-on labs and projects." },
-      { title: "Arts, commerce and management colleges", text: "AI for business, analytics, digital marketing and office productivity." },
-      { title: "ITIs and skill centres", text: "Short vocational courses on AI tools and digital skills for employment." },
-      { title: "Placement cells", text: "Job readiness: resume, LinkedIn, communication and mock interviews with AI." },
+      { title: "K-12 schools", text: "An introduction to AI, creative coding and digital ethics that fits alongside the existing timetable." },
+      { title: "Engineering and technical colleges", text: "Machine learning, deep learning, data and cloud courses with hands-on labs and projects." },
+      { title: "Arts, commerce and management colleges", text: "AI for business, analytics, digital marketing, office productivity and job readiness." },
+      { title: "ITIs and skill centres", text: "Short vocational courses on AI tools, automation and freelancing for learners heading into work." },
     ],
-    offerTitle: "What your institute gets",
+    offerTitle: "What your institution gets",
     offerIntro:
-      "We bring the course, the trainers and the project work. You choose the programs, the schedule and the batches that fit your academic calendar.",
+      "We bring the course, the trainers and the project work. You choose the modules, the schedule and the batches that fit your academic calendar.",
     offer: [
-      "Programs matched to your students' streams and year",
+      "Modules matched to your students' level, stream and year",
       "Trainers who teach with hands-on practicals",
       "Portfolio projects students can show employers",
       "Career readiness: resume, interviews and communication",
       "Graded assessment and an AIxperts Labs certificate",
       "Faculty development sessions on teaching with AI",
+    ],
+    levels: [
+      {
+        level: "K-12",
+        intro: "How AI works, how to build with it, and how to use it responsibly.",
+        modules: [
+          { title: "AI Foundations", desc: "The basics of AI and how to use it responsibly.", duration: "4 weeks · Beginner", highlights: ["Introduction to AI and machine learning", "Real-world AI examples", "Responsible AI use and ethics"] },
+          { title: "Creative Coding", desc: "Students build small AI applications of their own.", duration: "6 weeks · Practical", highlights: ["Python basics for AI", "Visual programming and prompt writing", "Building mini web apps"] },
+          { title: "AI Ethics", desc: "Bias, safety and the wider effects of AI.", duration: "3 weeks · Essential", highlights: ["Algorithmic bias and fairness", "Data privacy and digital safety", "The societal impact of AI"] },
+        ],
+      },
+      {
+        level: "Higher education",
+        intro: "Building, training and deploying models, with research-style projects.",
+        modules: [
+          { title: "Machine Learning", desc: "Building, evaluating and deploying ML models.", duration: "8 weeks · Intermediate", highlights: ["Supervised and unsupervised learning", "Feature engineering and evaluation", "Deploying models to production"] },
+          { title: "Deep Learning", desc: "Neural networks for vision and language.", duration: "10 weeks · Advanced", highlights: ["CNNs, RNNs and Transformers", "Computer vision and NLP pipelines", "Hands-on PyTorch and TensorFlow"] },
+          { title: "AI Research", desc: "Reproducing papers and running experiments.", duration: "12 weeks · Project-based", highlights: ["Research paper implementations", "Autonomous agents and LLM fine-tuning", "Capstone project"] },
+        ],
+      },
+      {
+        level: "Vocational",
+        intro: "Practical AI tools and automation for learners going straight into work.",
+        modules: [
+          { title: "AI Tools", desc: "Using ChatGPT and similar tools for everyday work.", duration: "3 weeks · Fast track", highlights: ["Generative AI for productivity", "Prompt-writing workflows", "Automating document analysis"] },
+          { title: "Automation", desc: "Automating repetitive workflows.", duration: "4 weeks · Hands-on", highlights: ["No-code and low-code AI agents", "Zapier and Make.com workflows", "Connecting business systems"] },
+          { title: "Freelancing with AI", desc: "Offering AI services to clients.", duration: "4 weeks · Career", highlights: ["Finding and winning clients", "Delivering AI services", "Building a portfolio and pitch"] },
+        ],
+      },
     ],
     programs: {
       title: "Job-ready programs for students",
@@ -245,12 +276,13 @@ export const tracks: Track[] = [
     ],
     faq: [
       ["Can the program run inside our timetable?", "Yes. We plan batches around your academic calendar, including weekend batches."],
+      ["Do you run programs for school students?", "Yes. K-12 schools can choose AI Foundations, Creative Coding and AI Ethics, paced for school students and fitted around the timetable."],
       ["Do students need coding experience?", "Only for the technical programs such as Python for AI. Many programs need no coding at all."],
       ["Do you offer internships after the course?", "Students who do well can apply for an internship with AIxperts Labs. See the internships page for details."],
     ],
     form: {
-      title: "Bring a program to your institute",
-      intro: "Tell us about your institute and students. We will suggest programs and a schedule.",
+      title: "Bring a program to your institution",
+      intro: "Tell us about your school, college or centre and your students. We will suggest modules and a schedule.",
       subject: "Institute program enquiry",
       source: "institute-page",
       submit: "Send enquiry",
@@ -258,10 +290,11 @@ export const tracks: Track[] = [
         { name: "name", label: "Your name", required: true, half: true },
         { name: "email", label: "Email", type: "email", required: true, half: true },
         { name: "phone", label: "Phone", type: "tel", half: true },
-        { name: "company", label: "Institute name", required: true, half: true },
+        { name: "company", label: "Institution name", required: true, half: true },
+        { name: "type", label: "Type of institution", type: "select", options: ["School (K-12)", "College or university", "ITI or skill centre", "Other"] },
         { name: "role", label: "Your role", half: true, placeholder: "e.g. Principal, TPO, HOD" },
         { name: "students", label: "Approximate students", half: true, placeholder: "e.g. 120" },
-        { name: "goal", label: "Streams and programs you are interested in", type: "textarea" },
+        { name: "goal", label: "Classes, streams or modules you are interested in", type: "textarea" },
       ],
     },
   },

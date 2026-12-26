@@ -85,8 +85,8 @@ export function VoiceDemo({ compact = false }: { compact?: boolean }) {
   const done = step > CALL.length;
 
   return (
-    <div ref={ref}>
-      <div className={`${shell} p-5 md:p-6`}>
+    <div ref={ref} className={compact ? "h-full" : ""}>
+      <div className={`${shell} p-5 md:p-6 ${compact ? "h-full" : ""}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-orange-500/15 text-orange-400">
@@ -141,7 +141,7 @@ export function AgentMini() {
   const step = useTicker(AGENT_STEPS.length + 1, inView, 1100);
   const waiting = step > AGENT_STEPS.length;
   return (
-    <div ref={ref} className={`${shell} p-5`}>
+    <div ref={ref} className={`${shell} p-5 h-full`}>
       <div className="flex items-center justify-between font-mono text-[11px]">
         <span className="text-slate-400">agent.run / vendor-invoices</span>
         <span className={waiting ? "text-amber-300" : "text-orange-400"}>{waiting ? "● needs approval" : "● running"}</span>
@@ -183,8 +183,8 @@ export function RagDemo({ compact = false }: { compact?: boolean }) {
   const answer = useTyped(RAG.a, step >= 1 && inView);
   const typedAll = answer.length >= RAG.a.length;
   return (
-    <div ref={ref}>
-      <div className={`${shell} p-5 md:p-6`}>
+    <div ref={ref} className={compact ? "h-full" : ""}>
+      <div className={`${shell} p-5 md:p-6 ${compact ? "h-full" : ""}`}>
         <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500">
           <FileText className="h-3.5 w-3.5" aria-hidden="true" /> Company handbook assistant · 214 documents
         </div>
@@ -242,8 +242,8 @@ export function GenDemo({ compact = false }: { compact?: boolean }) {
   }, [tab, inView, auto]);
 
   return (
-    <div ref={ref}>
-      <div className={`${shell} p-5 md:p-6`}>
+    <div ref={ref} className={compact ? "h-full" : ""}>
+      <div className={`${shell} p-5 md:p-6 ${compact ? "h-full" : ""}`}>
         <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
           <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Brief</p>
           <p className="mt-1 text-[13px] text-slate-200">Copper water bottle, 1L · warm, simple tone · English, Hindi, Instagram</p>

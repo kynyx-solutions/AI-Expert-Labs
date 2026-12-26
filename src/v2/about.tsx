@@ -7,7 +7,9 @@ import anshu from "../assets/team/anshu.jpg";
 import saurav from "../assets/team/Suman.jpg";
 import { capabilities } from "../data/capabilities";
 import { tracks } from "../data/tracks";
-import { BigCta, Heading, Panel, Placeholder, Section, SitePage, StageBackdrop, Tag, TextLink } from "./kit";
+import { courses, curriculumHours } from "../data/courses";
+import { CountUp } from "./energy";
+import { BigCta, Heading, Panel, Section, SitePage, StageBackdrop, Tag, TextLink } from "./kit";
 
 const team: { name: string; role: string; img: string; desc: string; linkedin?: string; imgPosition?: string }[] = [
   { name: "Pradeep Kumar", role: "Founder & CEO", img: pradeep, desc: "Runs the company and leads client strategy." },
@@ -50,7 +52,12 @@ const principles = [
   { icon: MessageSquareText, title: "Straight answers", text: "If AI is not the right tool for a job, we say so and suggest what is." },
 ];
 
-const numbers = ["Projects shipped", "Teams trained", "Learners certified", "Languages our agents speak"];
+const numbers = [
+  { value: capabilities.length, suffix: "", label: "AI capabilities we build" },
+  { value: courses.length, suffix: "", label: "Programs in the academy" },
+  { value: curriculumHours, suffix: "+", label: "Hours of hands-on curriculum" },
+  { value: tracks.length, suffix: "", label: "Ways to learn with us" },
+];
 
 export default function AboutV2() {
   useEffect(() => {
@@ -76,14 +83,13 @@ export default function AboutV2() {
 
       <section className="border-y border-line px-6 sm:px-8 py-12">
         <div className="max-w-[1200px] mx-auto">
-          <div className="mb-6 flex justify-end">
-            <Placeholder>Numbers: add real figures</Placeholder>
-          </div>
           <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {numbers.map((n) => (
-              <div key={n}>
-                <dt className="font-display font-semibold text-[44px] leading-none tracking-[-0.03em] text-slate-300">00</dt>
-                <dd className="mt-2 text-[15px] text-slate-600">{n}</dd>
+              <div key={n.label}>
+                <dt className="font-display font-semibold text-[44px] leading-none tracking-[-0.03em] text-ink">
+                  <CountUp to={n.value} suffix={n.suffix} />
+                </dt>
+                <dd className="mt-2 text-[15px] text-slate-600">{n.label}</dd>
               </div>
             ))}
           </dl>
@@ -162,7 +168,6 @@ export default function AboutV2() {
             <Tag className="mb-5">Leadership</Tag>
             <h2 className="font-display font-semibold text-[34px] md:text-[52px] leading-[1.04] tracking-[-0.03em] text-ink">The people behind AIxperts Labs.</h2>
           </div>
-          {team.every((m) => !m.linkedin) && <Placeholder>Add LinkedIn links</Placeholder>}
         </div>
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {team.map((m) => (

@@ -3,11 +3,11 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import { useLocation } from "react-router-dom";
 
 import FloatingWhatsapp from "./floatingWhatsapp";
+import Assistant from "./assistant";
 import { SeoOverrides, SiteDataProvider } from "./lib/site";
 import { BlogIndex, BlogPost } from "./blog";
 import Services from "./services";
 import Contact from "./contact";
-import School from "./school";
 import Consultation from "./consultation";
 import Enroll from "./enroll";
 import Academy from "./academy";
@@ -43,7 +43,8 @@ export default function App() {
       <SiteDataProvider>
       <ScrollToTop />
       <SeoOverrides />
-      <FloatingWhatsapp />  
+      <FloatingWhatsapp />
+      <Assistant />  
       <div className="min-h-screen bg-white font-sans">
         <Navbar />
         <main>
@@ -62,7 +63,7 @@ export default function App() {
             <Route path="/corporate" element={<TrackPage id="corporate" />} />
             <Route path="/institute" element={<TrackPage id="institutes" />} />
             <Route path="/internships" element={<TrackPage id="internships" />} />
-            <Route path="/school" element={<School />} />
+            <Route path="/school" element={<Navigate to="/institute" replace />} />
             <Route path="/hellogini" element={<HelloGiniPage />} />
 
             <Route path="/privacy" element={<Privacy />} />

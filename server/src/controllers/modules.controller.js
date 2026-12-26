@@ -6,6 +6,9 @@ import * as work from "../services/work.service.js";
 import * as settings from "../services/settings.service.js";
 import { checkAdminPassword } from "../services/adminSession.service.js";
 import { sendPlainEmail } from "../services/mail.service.js";
+import { httpError } from "../config/db.js";
+import * as assistant from "../services/assistant.service.js";
+import { allowMessage } from "../services/assistantLimiter.service.js";
 
 const wrap = (fn) => async (req, res, next) => {
   try {
@@ -190,4 +193,18 @@ export const blogSitemap = wrap(async (req, res) => {
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=600, s-maxage=600");
   res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+});
+
+/* ── Site assistant ── */
+
+export const assistantStatus = (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ enabled: assistant.assistantEnabled() });
+};
+
+export const assistantReply = wrap(async (req, res) => {
+  if (!assistant.assistantEnabled()) throw httpError(503, "The assistant is not available right now.");
+  if (!(await allowMessage(req.ip))) throw httpError(429, "You've sent a lot of messages. Please try again in a while, or message us on WhatsApp.");
+  const reply = await assistant.reply(req.body?.messages);
+  res.json({ reply });
 });

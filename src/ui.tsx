@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import { submitForm, type FormType } from "./lib/api";
+import { Aurora } from "./v2/energy";
 
 /*
  * Shared building blocks for every inner page, so the whole site uses one visual language:
@@ -65,7 +66,6 @@ export function Eyebrow({ children, light = false }: { children: ReactNode; ligh
   );
 }
 
-/** Dark page header used at the top of every inner page. */
 // Soft indigo + orange glow used on dark headers, matching the live site's hero.
 export const HERO_GLOW =
   "radial-gradient(900px 480px at 85% -10%, rgba(99,102,241,0.22), transparent 60%), radial-gradient(700px 420px at 0% 110%, rgba(249,115,22,0.14), transparent 60%)";
@@ -87,6 +87,9 @@ export type HeroBackground =
  * - blue: the original academy gradient with orange and blue glows
  * - video: a looping background video with the page's original dark overlay
  */
+/** Still frame shown while a header video loads: /video/x.mp4 → /video/posters/x.jpg. */
+const posterFor = (src: string) => src.replace(/\/video\/([^/]+)\.mp4$/, "/video/posters/$1.jpg");
+
 export function HeroBackdrop({ bg = { kind: "stage" } }: { bg?: HeroBackground }) {
   if (bg.kind === "video") {
     return (
@@ -100,13 +103,14 @@ export function HeroBackdrop({ bg = { kind: "stage" } }: { bg?: HeroBackground }
               muted
               playsInline
               preload="auto"
+              poster={posterFor(bg.src)}
               className="w-[157%] max-w-none md:w-auto md:h-[72%] aspect-video object-cover"
             >
               <source src={bg.src} type="video/mp4" />
             </video>
           </div>
         ) : (
-          <video autoPlay loop muted playsInline preload="auto" className="absolute inset-0 w-full h-full object-cover">
+          <video autoPlay loop muted playsInline preload="auto" poster={posterFor(bg.src)} className="absolute inset-0 w-full h-full object-cover">
             <source src={bg.src} type="video/mp4" />
           </video>
         )}
@@ -136,7 +140,114 @@ export function HeroBackdrop({ bg = { kind: "stage" } }: { bg?: HeroBackground }
   );
 }
 
-export function PageHero({
+/** Rounded video panel used in light heroes instead of a full-bleed background video. */
+function HeroVideo({ src, wide = false }: { src: string; wide?: boolean }) {
+  return (
+    <div
+      className={`overflow-hidden rounded-[28px] border border-line bg-slate-100 shadow-[0_24px_60px_rgba(15,23,42,0.14)] ${
+        wide ? "aspect-[16/9] md:aspect-[21/9]" : "aspect-[4/3]"
+      }`}
+    >
+      <video autoPlay loop muted playsInline preload="metadata" poster={posterFor(src)} aria-hidden="true" className="h-full w-full object-cover">
+        <source src={src} type="video/mp4" />
+      </video>
+    </div>
+  );
+}
+
+type PageHeroProps = {
+  eyebrow: string;
+  title: ReactNode;
+  lead?: ReactNode;
+  primary?: Action;
+  secondary?: Action;
+  aside?: ReactNode;
+  children?: ReactNode;
+  background?: HeroBackground;
+  /** Centred, larger text. */
+  centered?: boolean;
+  /** "dark" keeps the original full-screen dark header (used by the HelloGini page). */
+  tone?: "light" | "dark";
+};
+
+/** Page header used at the top of inner pages: light, with any video shown in a rounded frame. */
+export function PageHero(props: PageHeroProps) {
+  const { eyebrow, title, lead, primary, secondary, children, background, centered = false, tone = "light" } = props;
+  if (tone === "dark") return <DarkPageHero {...props} />;
+  const video = background?.kind === "video" ? background.src : null;
+  const aside = props.aside ?? (video && !centered ? <HeroVideo src={video} /> : null);
+  return (
+    <section className="relative overflow-hidden bg-white px-6 sm:px-8 pt-[120px] pb-14 md:pt-[144px] md:pb-20">
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 light-stage" />
+        <Aurora />
+        <div className="absolute inset-0 light-grid" />
+      </div>
+      <div className="relative w-full max-w-[1200px] mx-auto">
+        <div className={aside ? "grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-16 items-center" : ""}>
+          <motion.div
+            className={centered ? "max-w-[960px] mx-auto text-center" : "max-w-[820px]"}
+            initial="hidden"
+            animate="show"
+            variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } } }}
+          >
+            <motion.div variants={heroItem}>
+              <p className="font-mono text-xs uppercase tracking-[0.14em] mb-5 text-orange-600">{eyebrow}</p>
+            </motion.div>
+            <motion.h1
+              variants={heroItem}
+              className={`font-display font-semibold tracking-[-0.035em] text-ink text-balance ${
+                centered ? "text-[42px] sm:text-[56px] md:text-[76px] leading-[1.02]" : "text-[40px] md:text-[62px] leading-[1.03]"
+              }`}
+            >
+              {title}
+            </motion.h1>
+            {lead && (
+              <motion.p
+                variants={heroItem}
+                className={`mt-6 leading-relaxed text-slate-600 ${centered ? "text-lg md:text-xl max-w-[700px] mx-auto" : "text-lg md:text-xl max-w-[620px]"}`}
+              >
+                {lead}
+              </motion.p>
+            )}
+            {(primary || secondary) && (
+              <motion.div variants={heroItem} className={`mt-9 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`}>
+                {primary && (
+                  <ButtonLink to={primary.to} className="shadow-[0_10px_30px_rgba(249,115,22,0.28)]">
+                    {primary.label} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </ButtonLink>
+                )}
+                {secondary && (
+                  <ButtonLink to={secondary.to} variant="outline" className="bg-white">
+                    {secondary.label}
+                  </ButtonLink>
+                )}
+              </motion.div>
+            )}
+          </motion.div>
+          {aside && (
+            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.25, ease: heroEase }}>
+              {aside}
+            </motion.div>
+          )}
+        </div>
+        {video && centered && (
+          <motion.div
+            className="mt-12 md:mt-16"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3, ease: heroEase }}
+          >
+            <HeroVideo src={video} wide />
+          </motion.div>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function DarkPageHero({
   eyebrow,
   title,
   lead,
@@ -146,18 +257,7 @@ export function PageHero({
   children,
   background,
   centered = false,
-}: {
-  eyebrow: string;
-  title: ReactNode;
-  lead?: ReactNode;
-  primary?: Action;
-  secondary?: Action;
-  aside?: ReactNode;
-  children?: ReactNode;
-  background?: HeroBackground;
-  /** Centred, larger text; for full-screen video heroes without an aside. */
-  centered?: boolean;
-}) {
+}: PageHeroProps) {
   return (
     <section data-hero className="relative overflow-hidden bg-navy text-slate-50 px-6 sm:px-8 pt-[136px] pb-14 md:pt-[160px] md:pb-20 min-h-[100svh] flex items-center">
       <HeroBackdrop bg={background} />
@@ -234,7 +334,7 @@ export function Section({
 }) {
   const bg = { white: "bg-white text-slate-900", paper: "bg-paper text-slate-900", dark: "bg-navy text-slate-50" }[tone];
   return (
-    <section id={id} className={`${bg} px-6 sm:px-8 py-14 md:py-20 ${className}`}>
+    <section id={id} className={`${bg} px-6 sm:px-8 py-12 md:py-16 ${className}`}>
       <div className="max-w-[1200px] mx-auto">{children}</div>
     </section>
   );
@@ -355,18 +455,20 @@ export function CtaBand({
   secondary?: Action;
 }) {
   return (
-    <section className="bg-white px-6 sm:px-8 py-14 md:py-16">
-      <div className="max-w-[1200px] mx-auto bg-navy rounded-[32px] px-8 py-12 md:px-14 md:py-16 flex flex-wrap gap-8 items-center justify-between">
-        <div className="max-w-[640px]">
-          <h2 className="font-display font-semibold text-3xl md:text-[40px] leading-[1.1] tracking-[-0.02em] text-slate-50">{title}</h2>
-          {text && <p className="mt-4 text-[17px] leading-relaxed text-slate-400">{text}</p>}
+    <section className="bg-white px-6 sm:px-8 py-14 md:py-20">
+      <div className="relative overflow-hidden max-w-[1200px] mx-auto rounded-[32px] border border-line px-8 py-12 md:px-14 md:py-16 flex flex-wrap gap-8 items-center justify-between">
+        <div aria-hidden="true" className="absolute inset-0 light-stage" />
+        <div aria-hidden="true" className="absolute inset-0 light-grid" />
+        <div className="relative max-w-[640px]">
+          <h2 className="font-display font-semibold text-3xl md:text-[44px] leading-[1.06] tracking-[-0.03em] text-ink text-balance">{title}</h2>
+          {text && <p className="mt-4 text-[17px] leading-relaxed text-slate-600">{text}</p>}
         </div>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink to={primary.to}>
+        <div className="relative flex flex-wrap gap-3">
+          <ButtonLink to={primary.to} className="shadow-[0_10px_30px_rgba(249,115,22,0.28)]">
             {primary.label} <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </ButtonLink>
           {secondary && (
-            <ButtonLink to={secondary.to} variant="outline-light">
+            <ButtonLink to={secondary.to} variant="outline" className="bg-white">
               {secondary.label}
             </ButtonLink>
           )}

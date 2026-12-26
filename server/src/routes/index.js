@@ -26,4 +26,8 @@ router.get("/lab", m.publicLab);
 router.get("/media/:id", m.media);
 router.get("/blog-sitemap.xml", m.blogSitemap);
 
+// Site assistant
+router.get("/assistant", m.assistantStatus);
+router.post("/assistant", m.assistantReply);
+
 export default router;

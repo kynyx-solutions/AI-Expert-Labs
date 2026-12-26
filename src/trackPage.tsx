@@ -1,18 +1,67 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Plus } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import { courses, getCategory } from "./data/courses";
 import { getTrack, tracks, type TrackId } from "./data/tracks";
 import { CheckList, EnquiryForm, GlowCard, GlowIcon, GlowLabel, GlowShell, PageHero, Section, SectionHeader, Steps, toneAt } from "./ui";
 import { TrackIcon } from "./trackIcons";
 
-/** Header videos for the track pages. */
-const HERO_VIDEO: Partial<Record<TrackId, string>> = {
-  industries: "/video/corporate.mp4",
-  corporate: "/video/corporate.mp4",
-  institutes: "/video/institute.mp4",
-  internships: "/video/school.mp4",
-};
+type Level = NonNullable<ReturnType<typeof getTrack>["levels"]>[number];
+
+/** Tabs for modules grouped by learner level. */
+function LevelTabs({ levels }: { levels: Level[] }) {
+  const [active, setActive] = useState(0);
+  const lv = levels[active];
+  return (
+    <div>
+      <div role="tablist" aria-label="Learner level" className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        {levels.map((l, i) => (
+          <button
+            key={l.level}
+            role="tab"
+            type="button"
+            aria-selected={i === active}
+            onClick={() => setActive(i)}
+            className={`rounded-full px-5 py-2.5 text-[14px] font-semibold transition ${
+              i === active ? "bg-ink text-white shadow-[0_8px_20px_-8px_rgba(5,8,22,0.5)]" : "text-slate-600 hover:text-ink"
+            }`}
+          >
+            {l.level}
+          </button>
+        ))}
+      </div>
+      <p className="mt-5 text-[16px] text-slate-600">{lv.intro}</p>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={lv.level}
+          role="tabpanel"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.3 }}
+          className="mt-6 grid gap-5 md:grid-cols-3"
+        >
+          {lv.modules.map((m, i) => (
+            <GlowShell key={m.title} index={i}>
+              <GlowLabel tone={toneAt(i)}>{m.duration}</GlowLabel>
+              <h3 className="mt-4 font-display font-semibold text-[22px] leading-snug tracking-[-0.01em] text-ink">{m.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{m.desc}</p>
+              <ul className="mt-5 space-y-2.5">
+                {m.highlights.map((h) => (
+                  <li key={h} className="flex gap-2.5 text-[14px] leading-relaxed text-slate-700">
+                    <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-orange-500" aria-hidden="true" />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            </GlowShell>
+          ))}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
 
 /** One page template for the four academy tracks, so they read as one family. */
 export default function TrackPage({ id }: { id: TrackId }) {
@@ -32,19 +81,25 @@ export default function TrackPage({ id }: { id: TrackId }) {
         eyebrow={`Academy · ${t.name}`}
         title={t.hero.title}
         lead={t.hero.lead}
-        background={HERO_VIDEO[id] ? { kind: "video", src: HERO_VIDEO[id]!, overlay: "bg-[#020617]/80", glows: true } : undefined}
         primary={{ to: "#enquire", label: t.hero.primary }}
         secondary={id === "internships" ? { to: "/services", label: "See what we build" } : { to: "/academy#programs", label: "Browse all programs" }}
         aside={
-          <dl className="rounded-3xl border border-slate-800 bg-slate-900/50 p-6 md:p-7">
-            <dt className="font-mono text-xs uppercase tracking-[0.1em] text-slate-500 mb-4">At a glance</dt>
-            {t.glance.map(([k, v], i) => (
-              <div key={k} className={`flex justify-between gap-6 py-3 text-[15px] ${i ? "border-t border-slate-800" : ""}`}>
-                <span className="text-slate-500">{k}</span>
-                <span className="text-slate-100 text-right">{v}</span>
-              </div>
-            ))}
-          </dl>
+          <div className="rounded-[28px] border border-line bg-white/85 p-6 md:p-7 backdrop-blur shadow-[0_24px_60px_-30px_rgba(15,23,42,0.3)]">
+            <div className="flex items-center gap-3 mb-4">
+              <GlowIcon tone="orange">
+                <TrackIcon id={id} />
+              </GlowIcon>
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-slate-500">At a glance</p>
+            </div>
+            <dl>
+              {t.glance.map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-6 border-t border-line py-3 text-[15px]">
+                  <dt className="text-slate-500">{k}</dt>
+                  <dd className="text-right font-medium text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         }
       />
 
@@ -74,8 +129,15 @@ export default function TrackPage({ id }: { id: TrackId }) {
         </div>
       </Section>
 
+      {t.levels && (
+        <Section id="modules">
+          <SectionHeader eyebrow="Modules by level" title="What students learn." intro="Pick a full track or combine modules. Durations are typical and can be adjusted." />
+          <LevelTabs levels={t.levels} />
+        </Section>
+      )}
+
       {programs.length > 0 && t.programs && (
-        <Section id="programs">
+        <Section id="programs" tone={t.levels ? "paper" : "white"}>
           <SectionHeader eyebrow="Programs" title={t.programs.title} intro={t.programs.intro} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {programs.map((c, i) => (
@@ -111,12 +173,12 @@ export default function TrackPage({ id }: { id: TrackId }) {
         </Section>
       )}
 
-      <Section tone="dark">
-        <SectionHeader light eyebrow="How it works" title={id === "internships" ? "From application to your first day." : "From first call to finished batch."} />
-        <Steps light steps={t.steps} />
+      <Section className="border-t border-line">
+        <SectionHeader eyebrow="How it works" title={id === "internships" ? "From application to your first day." : "From first call to finished batch."} />
+        <Steps steps={t.steps} />
       </Section>
 
-      <Section>
+      <Section tone="paper">
         <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-20">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.12em] text-orange-700 mb-5">Questions</p>
@@ -138,7 +200,7 @@ export default function TrackPage({ id }: { id: TrackId }) {
         </div>
       </Section>
 
-      <Section tone="paper" id="enquire">
+      <Section id="enquire" className="scroll-mt-20">
         <div className="grid lg:grid-cols-[1fr_1.4fr] gap-12 lg:gap-16 items-start">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.12em] text-orange-700 mb-5">
@@ -153,7 +215,7 @@ export default function TrackPage({ id }: { id: TrackId }) {
         </div>
       </Section>
 
-      <Section>
+      <Section tone="paper">
         <p className="font-mono text-xs uppercase tracking-[0.12em] text-slate-500 mb-5">More from the academy</p>
         <div className="grid sm:grid-cols-3 gap-5">
           {tracks

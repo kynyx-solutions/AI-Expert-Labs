@@ -55,7 +55,7 @@ export function BlogIndex() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    document.title = tag ? `${tag} | Blog | AIxperts Labs` : "Blog | AIxperts Labs";
+    document.title = tag ? `${tag} | Field notes | AIxperts Labs` : "Field notes | AIxperts Labs";
   }, [tag]);
 
   useEffect(() => {
@@ -71,15 +71,15 @@ export function BlogIndex() {
 
   return (
     <>
-      <Header eyebrow="Blog" title={tag ? `Posts about ${tag}` : "Notes on AI, software and learning"} lead="Practical writing from the AIxperts Labs team: what we build, what we teach, and what we learn along the way." />
+      <Header eyebrow="Field notes" title={tag ? `Notes about ${tag}` : "Notes from the build."} lead="Short, practical notes from the AIxperts Labs team on voice agents, AI agents, LLM apps and what we learn shipping them." />
       <Section className="!pt-10">
         {tag && (
           <button onClick={() => setParams({})} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-ink">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All posts
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All notes
           </button>
         )}
         {failed ? (
-          <p className="text-slate-600">The blog couldn't load. Please try again in a moment.</p>
+          <p className="text-slate-600">Field notes couldn't load. Please try again in a moment.</p>
         ) : !data ? (
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
             {[0, 1, 2].map((i) => (
@@ -87,7 +87,14 @@ export function BlogIndex() {
             ))}
           </div>
         ) : !data.items.length ? (
-          <p className="text-lg text-slate-600">No posts yet. Check back soon.</p>
+          <div className="rounded-[28px] border border-line bg-paper p-8 md:p-12 text-center">
+            <h2 className="font-display font-semibold text-2xl md:text-3xl text-ink">The first notes are on their way.</h2>
+            <p className="mt-3 text-slate-600">Until then, see what we have shipped and what we are building next.</p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link to="/work" className="rounded-full bg-orange-500 px-6 py-3 text-[15px] font-semibold text-white hover:bg-orange-600">See our work</Link>
+              <Link to="/lab" className="rounded-full border border-line-strong bg-white px-6 py-3 text-[15px] font-semibold text-ink hover:border-ink">Visit the lab</Link>
+            </div>
+          </div>
         ) : (
           <>
             <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
@@ -172,7 +179,7 @@ export function BlogPost() {
   if (state === "missing" || state === "error") {
     return (
       <Header
-        eyebrow="Blog"
+        eyebrow="Field notes"
         title={state === "missing" ? "This post doesn't exist." : "The post couldn't load."}
         lead={state === "missing" ? "It may have moved or been unpublished." : "Please try again in a moment."}
       />
@@ -186,7 +193,7 @@ export function BlogPost() {
         <header className="bg-white px-6 sm:px-8 pt-36 md:pt-40">
           <div className="mx-auto max-w-[760px]">
             <Link to="/blog" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-ink">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Blog
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Field notes
             </Link>
             <h1 className="font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.025em] text-ink text-balance md:text-[48px]">{post.title}</h1>
             {post.excerpt && <p className="mt-5 text-lg leading-relaxed text-slate-600">{post.excerpt}</p>}

@@ -102,12 +102,6 @@ const routes = [
     title: 'AIxperts Academy - AI Certification Programs',
   },
   {
-    path: '/school',
-    changefreq: 'monthly',
-    priority: '0.8',
-    title: 'School AI Programs & Workshops - AIxperts Labs',
-  },
-  {
     path: '/consultation',
     changefreq: 'monthly',
     priority: '0.8',

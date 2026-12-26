@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowUpRight, Quote } from "lucide-react";
+import { ArrowUpRight, Check, PhoneCall, Quote } from "lucide-react";
 import { VoiceCard } from "../homeServices";
 import { renderMarkdown } from "../lib/markdown";
 import "../lib/blog-prose.css";
 import { capabilities } from "../data/capabilities";
 import { CAPABILITY_LABEL, fetchCase, useCases, type CapabilityKey, type CaseCard, type CaseFull } from "./data";
-import { BigCta, CaseSlot, Chip, Heading, Panel, Placeholder, PrimaryButton, Section, SitePage, StageBackdrop, Tag, TextLink } from "./kit";
+import { BigCta, Chip, Heading, Panel, PrimaryButton, Section, SitePage, StageBackdrop, Tag, TextLink } from "./kit";
 
 /* ---------- Pieces shared with the homepage and capability pages ---------- */
 
@@ -26,6 +26,79 @@ export function HelloGiniFeature() {
       </div>
       <VoiceCard />
     </Panel>
+  );
+}
+
+/** Illustrative call for the NTSC Bodhgaya course-enquiry agent. */
+function NtscCall() {
+  return (
+    <div className="rounded-[22px] border border-slate-900 bg-[#0a0e1a] p-5 shadow-[0_24px_60px_rgba(15,23,42,0.22)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500/15 text-orange-400">
+            <PhoneCall className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-[14px] font-semibold text-white">Course enquiry line</p>
+            <p className="font-mono text-[11px] text-slate-500">Hindi · English · voice agent</p>
+          </div>
+        </div>
+        <span className="flex items-center gap-1.5 font-mono text-[11px] text-emerald-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 agent-pulse" /> live
+        </span>
+      </div>
+      <div className="mt-4 space-y-2.5">
+        <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-white/[0.07] px-4 py-3 text-[14px] leading-relaxed text-slate-100">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-500">Caller</span>
+          Bakery wala course kitne ghante ka hai? Main 10th pass hoon.
+        </div>
+        <div className="max-w-[90%] rounded-2xl rounded-bl-md border border-orange-400/25 bg-orange-500/[0.12] px-4 py-3 text-[14px] leading-relaxed text-orange-50">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-orange-300/80">Agent</span>
+          Bakery Manufacturing &amp; Packaging 180 ghante ka course hai, aur 8th pass ke baad koi bhi apply kar sakta hai. Agle batch ke liye aapka naam jod doon?
+        </div>
+        <p className="flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3.5 py-2.5 font-mono text-[12px] text-emerald-300">
+          <Check className="h-3.5 w-3.5" aria-hidden="true" /> enquiry.create · bakery course · callback booked
+        </p>
+      </div>
+      <p className="mt-4 font-mono text-[11px] text-slate-500">Illustrative conversation</p>
+    </div>
+  );
+}
+
+/** Voice agent built for the NSIC Technical Services Centre at Bodhgaya. */
+export function NtscFeature() {
+  return (
+    <Panel className="p-6 md:p-9 grid gap-8 md:grid-cols-2 items-center">
+      <div className="md:order-2">
+        <Chip>Voice AI · Client project</Chip>
+        <h3 className="mt-5 font-display font-semibold text-3xl tracking-[-0.02em] text-ink">A voice agent for NTSC Bodhgaya</h3>
+        <p className="mt-2 font-mono text-xs text-slate-500">NSIC Technical Services Centre · Livelihood Business Incubator · Magadh University campus</p>
+        <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
+          Students and families call to ask about the centre's skill-development courses. The agent answers in Hindi or English: what each course teaches, how long it runs, who can apply and how to enrol. It also explains the centre's training and incubation services, then passes interested callers to the team as ready enquiries.
+        </p>
+        <ul className="mt-5 grid gap-2 text-[14px] text-slate-700">
+          {["Course, duration and eligibility questions, any hour", "Training and incubation services explained clearly", "Every interested caller logged for the centre's team"].map((t) => (
+            <li key={t} className="flex gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" aria-hidden="true" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="md:order-1">
+        <NtscCall />
+      </div>
+    </Panel>
+  );
+}
+
+/** Our flagship voice work: our own product and a client agent. */
+export function FeaturedWork() {
+  return (
+    <div className="grid gap-5">
+      <HelloGiniFeature />
+      <NtscFeature />
+    </div>
   );
 }
 
@@ -75,16 +148,12 @@ export function CaseTile({ c }: { c: CaseCard }) {
   );
 }
 
-/** Real cases first, then placeholders up to `fill`, so layouts keep their shape before content arrives. */
-export function CaseGrid({ cases, fill = 0, sector = "Client work" }: { cases: CaseCard[]; fill?: number; sector?: string }) {
-  const empty = Math.max(0, fill - cases.length);
+export function CaseGrid({ cases }: { cases: CaseCard[] }) {
+  if (!cases.length) return null;
   return (
     <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
       {cases.map((c) => (
         <CaseTile key={c.slug} c={c} />
-      ))}
-      {Array.from({ length: empty }, (_, i) => (
-        <CaseSlot key={`slot-${i}`} sector={sector} />
       ))}
     </div>
   );
@@ -106,25 +175,21 @@ const FILTERS: (CapabilityKey | "all")[] = ["all", "voice-ai", "agentic-ai", "ll
 
 function Testimonials({ cases }: { cases: CaseCard[] }) {
   const quotes = cases.filter((c) => c.quote).slice(0, 3);
+  if (!quotes.length) return null;
   return (
     <Section className="bg-paper/70 border-y border-line">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-        <div>
-          <Tag className="mb-5">In their words</Tag>
-          <h2 className="font-display font-semibold text-[34px] md:text-[48px] leading-[1.04] tracking-[-0.03em] text-ink">What clients say.</h2>
-        </div>
-        {quotes.length === 0 && <Placeholder>Testimonials: add quotes to case studies</Placeholder>}
+      <div className="mb-12">
+        <Tag className="mb-5">In their words</Tag>
+        <h2 className="font-display font-semibold text-[34px] md:text-[48px] leading-[1.04] tracking-[-0.03em] text-ink">What clients say.</h2>
       </div>
       <div className="grid gap-5 md:grid-cols-3">
-        {(quotes.length ? quotes : [null, null, null]).map((c, i) => (
-          <Panel key={c?.slug ?? i} className="p-7 flex flex-col">
+        {quotes.map((c) => (
+          <Panel key={c.slug} className="p-7 flex flex-col">
             <Quote className="h-6 w-6 text-orange-500" aria-hidden="true" />
-            <p className={`mt-4 text-[17px] leading-relaxed ${c ? "text-ink" : "text-slate-400"}`}>
-              {c ? `“${c.quote}”` : "“A short quote from the client about what changed after the project.”"}
-            </p>
+            <p className="mt-4 text-[17px] leading-relaxed text-ink">“{c.quote}”</p>
             <p className="mt-auto pt-6 text-sm">
-              <span className={`font-semibold ${c ? "text-ink" : "text-slate-400"}`}>{c?.quoteAuthor || "Client name"}</span>
-              <span className="text-slate-500">{c ? [c.quoteRole, c.client].filter(Boolean).map((s) => ` · ${s}`).join("") : " · Role, company"}</span>
+              <span className="font-semibold text-ink">{c.quoteAuthor}</span>
+              <span className="text-slate-500">{[c.quoteRole, c.client].filter(Boolean).map((x) => ` · ${x}`).join("")}</span>
             </p>
           </Panel>
         ))}
@@ -142,7 +207,7 @@ export function WorkIndex() {
   }, []);
 
   const shown = filter === "all" ? cases : cases.filter((c) => c.capability === filter);
-  const showHelloGini = filter === "all" || filter === "voice-ai";
+  const showFeatured = filter === "all" || filter === "voice-ai";
 
   return (
     <SitePage>
@@ -164,7 +229,7 @@ export function WorkIndex() {
       <Section className="pt-6">
         <div className="mb-10 flex flex-wrap gap-2" role="tablist" aria-label="Filter by capability">
           {FILTERS.map((f) => {
-            const n = f === "all" ? cases.length : cases.filter((c) => c.capability === f).length;
+            const n = (f === "all" ? cases.length : cases.filter((c) => c.capability === f).length) + (f === "all" || f === "voice-ai" ? 2 : 0);
             return (
               <button
                 key={f}
@@ -182,23 +247,27 @@ export function WorkIndex() {
           })}
         </div>
 
-        {showHelloGini && (
+        {showFeatured && (
           <div className="mb-5">
-            <HelloGiniFeature />
+            <FeaturedWork />
           </div>
         )}
-        {!loading && <CaseGrid cases={shown} fill={cases.length === 0 ? 3 : 0} sector={filter === "all" ? "Client work" : CAPABILITY_LABEL[filter]} />}
-        {!loading && cases.length > 0 && shown.length === 0 && !showHelloGini && (
-          <p className="rounded-2xl border border-dashed border-line-strong p-8 text-center text-slate-500">
-            No published case studies in {CAPABILITY_LABEL[filter as CapabilityKey]} yet.
-          </p>
+        {!loading && <CaseGrid cases={shown} />}
+        {!loading && shown.length === 0 && !showFeatured && (
+          <Panel className="p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <p className="font-display font-semibold text-2xl text-ink">Want to see {CAPABILITY_LABEL[filter as CapabilityKey]} work up close?</p>
+              <p className="mt-2 text-[15px] text-slate-600">Much of our work runs inside client systems under NDA. Book a call and we'll walk you through examples like yours.</p>
+            </div>
+            <PrimaryButton to="/consultation" label="Book a walkthrough" />
+          </Panel>
         )}
       </Section>
 
       <Testimonials cases={cases} />
 
       <Section>
-        <Heading tag="More projects" title="Earlier work." lead="Projects from before we started writing full case studies." />
+        <Heading tag="Across industries" title="More projects." lead="AI and machine learning systems we have delivered across industries." />
         <ul className="divide-y divide-line border-y border-line">
           {EARLIER.map((p) => (
             <li key={p.title} className="grid gap-2 py-5 md:grid-cols-[260px_160px_1fr] md:items-baseline">
