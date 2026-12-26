@@ -32,6 +32,7 @@ const capabilityLinks: MenuLink[] = [
 
 const companyLinks: MenuLink[] = [
   { to: "/about", label: "About", note: "Who we are and how we work" },
+  { to: "/hellogini", label: "HelloGini", note: "Our voice-first product" },
   { to: "/blog", label: "Blog", note: "Notes on what we build and learn" },
   { to: "/contact", label: "Contact", note: "Email, phone and WhatsApp" },
 ];
@@ -41,8 +42,8 @@ const isAcademyPath = (p: string) => p.startsWith("/academy") || p.startsWith("/
 // One order for desktop and mobile.
 const NAV: NavItem[] = [
   { label: "Capabilities", menu: capabilityLinks, match: (p) => p.startsWith("/capabilities") || p === "/services" },
-  { to: "/portfolio", label: "Work" },
-  { to: "/hellogini", label: "HelloGini" },
+  { to: "/work", label: "Work" },
+  { to: "/lab", label: "Lab" },
   { label: "Academy", menu: academyLinks, match: isAcademyPath },
   { label: "Company", menu: companyLinks, match: (p) => companyLinks.some((l) => p.startsWith(l.to)) },
 ];
@@ -300,7 +301,8 @@ export function Footer() {
       links: [
         ...capabilities.map((c) => [c.path, c.name] as [string, string]),
         ["/services", "Software, apps & consulting"],
-        ["/portfolio", "Work"],
+        ["/work", "Work"],
+        ["/lab", "Lab"],
         ["/hellogini", "HelloGini"],
       ],
     },

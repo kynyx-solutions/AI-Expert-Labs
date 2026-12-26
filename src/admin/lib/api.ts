@@ -318,6 +318,50 @@ export interface Post {
   updatedAt: string;
 }
 
+export type CaseCapability = "voice-ai" | "agentic-ai" | "llm-apps" | "generative-ai" | "software";
+export type CaseMetric = { value: string; label: string };
+
+export interface CaseStudy {
+  _id: string;
+  slug: string;
+  title: string;
+  client: string;
+  sector: string;
+  capability: CaseCapability;
+  summary: string;
+  challenge?: string;
+  solution?: string;
+  content?: string;
+  metrics: CaseMetric[];
+  stack?: string[];
+  quote?: string;
+  quoteAuthor?: string;
+  quoteRole?: string;
+  coverMediaId: string | null;
+  coverUrl: string;
+  featured: boolean;
+  sortOrder: number;
+  status: "draft" | "published";
+  publishedAt: string | null;
+  seoTitle?: string;
+  seoDescription?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LabEntry {
+  _id: string;
+  title: string;
+  summary: string;
+  stage: "research" | "pilot" | "live";
+  capability: CaseCapability;
+  link: string;
+  visible: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Media {
   _id: string;
   filename: string;

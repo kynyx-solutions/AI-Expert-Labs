@@ -2,10 +2,12 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
 import { capabilities, capabilityById, type Capability } from "../data/capabilities";
-import { AgentDemo, VoiceCard } from "../homeServices";
+import { AgentDemo } from "../homeServices";
+import { useCases } from "./data";
+import { CaseGrid, HelloGiniFeature } from "./work";
 import { NotFound } from "../legal";
 import { CapabilityDemo } from "./demos";
-import { BigCta, CaseSlot, Chip, SitePage, GhostButton, Heading, Panel, PrimaryButton, Section, StageBackdrop, Tag, TextLink } from "./kit";
+import { BigCta, Chip, SitePage, GhostButton, Heading, Panel, PrimaryButton, Section, StageBackdrop, Tag, TextLink } from "./kit";
 
 /* ---------- Shared hero ---------- */
 
@@ -49,7 +51,7 @@ export function CapabilitiesIndex() {
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
           <PrimaryButton to="/consultation" label="Talk to us" />
-          <GhostButton to="/portfolio" label="See our work" />
+          <GhostButton to="/work" label="See our work" />
         </div>
       </DarkHero>
 
@@ -97,7 +99,7 @@ export function CapabilitiesIndex() {
       <BigCta
         title="Not sure which one you need?"
         text="Tell us the task. In a free 30-minute call we'll tell you whether it is voice, an agent, an LLM app, or plain software."
-        secondary={{ to: "/portfolio", label: "See our work" }}
+        secondary={{ to: "/work", label: "See our work" }}
       />
     </SitePage>
   );
@@ -106,26 +108,12 @@ export function CapabilitiesIndex() {
 /* ---------- /capabilities/:slug ---------- */
 
 function ProofBlock({ c }: { c: Capability }) {
-  if (!c.proof) {
-    return (
-      <div className="grid gap-5 md:grid-cols-2">
-        <CaseSlot sector={c.name} />
-        <CaseSlot sector={c.name} />
-      </div>
-    );
-  }
+  const { data: cases, loading } = useCases(c.id);
   return (
-    <Panel className="p-6 md:p-10 grid gap-10 md:grid-cols-2 items-center">
-      <div>
-        <Chip>Our product</Chip>
-        <h3 className="mt-5 font-display font-semibold text-3xl md:text-4xl tracking-[-0.02em] text-ink">{c.proof.title}</h3>
-        <p className="mt-4 text-[16px] leading-relaxed text-slate-600">{c.proof.text}</p>
-        <div className="mt-7">
-          <TextLink to={c.proof.to} label={c.proof.label} />
-        </div>
-      </div>
-      <VoiceCard />
-    </Panel>
+    <div className="grid gap-5">
+      {c.proof && <HelloGiniFeature />}
+      {!loading && <CaseGrid cases={cases.slice(0, 3)} fill={c.proof ? 0 : 2} sector={c.name} />}
+    </div>
   );
 }
 

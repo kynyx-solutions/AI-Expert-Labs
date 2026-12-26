@@ -20,6 +20,9 @@ router.use("/admin", adminRoutes);
 router.get("/site", m.publicSite);
 router.get("/blog", m.publicPosts);
 router.get("/blog/:slug", m.publicPost);
+router.get("/work", m.publicCases);
+router.get("/work/:slug", m.publicCase);
+router.get("/lab", m.publicLab);
 router.get("/media/:id", m.media);
 router.get("/blog-sitemap.xml", m.blogSitemap);
 

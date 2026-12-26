@@ -60,10 +60,16 @@ const routes = [
     title: 'About AIxperts Labs - Premier AI Innovation Hub',
   },
   {
-    path: '/portfolio',
+    path: '/work',
     changefreq: 'weekly',
     priority: '0.8',
-    title: 'Portfolio & Case Studies - AIxperts Labs',
+    title: 'Work: AI Case Studies - AIxperts Labs',
+  },
+  {
+    path: '/lab',
+    changefreq: 'weekly',
+    priority: '0.7',
+    title: 'Lab: What We Are Building Next - AIxperts Labs',
   },
   {
     path: '/corporate',

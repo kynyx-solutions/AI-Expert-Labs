@@ -216,6 +216,51 @@ create table if not exists blog_posts (
 );
 create index if not exists blog_posts_published_idx on blog_posts (status, published_at desc);
 
+/* ── Work (case studies) and Lab ─────────────────────────── */
+
+create table if not exists case_studies (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title text not null,                      -- the result, e.g. "Every clinic call answered in Hindi"
+  client text not null default '',
+  sector text not null default '',
+  capability text not null default 'software'
+    check (capability in ('voice-ai', 'agentic-ai', 'llm-apps', 'generative-ai', 'software')),
+  summary text not null default '',
+  challenge text not null default '',
+  solution text not null default '',
+  content text not null default '',         -- optional longer story, Markdown
+  metrics jsonb not null default '[]',      -- [{ "value": "4 min", "label": "first reply" }], up to 4
+  stack text[] not null default '{}',
+  quote text not null default '',
+  quote_author text not null default '',
+  quote_role text not null default '',
+  cover_media_id uuid references media (id) on delete set null,
+  featured boolean not null default false,
+  sort_order integer not null default 0,
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  published_at timestamptz,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists case_studies_live_idx on case_studies (status, featured desc, sort_order, published_at desc);
+
+create table if not exists lab_items (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  summary text not null default '',
+  stage text not null default 'research' check (stage in ('research', 'pilot', 'live')),
+  capability text not null default 'software'
+    check (capability in ('voice-ai', 'agentic-ai', 'llm-apps', 'generative-ai', 'software')),
+  link text not null default '',
+  visible boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 /* ── Website content, SEO and settings ───────────────────── */
 
 -- One row per editable block: "contact", "social", "testimonials", "partners", "team"
@@ -262,14 +307,14 @@ do $$
 declare t text;
 begin
   foreach t in array array['contacts', 'submissions', 'enrollments', 'certificates', 'batches', 'batch_members',
-                           'message_templates', 'blog_posts', 'site_content', 'seo_pages', 'settings']
+                           'message_templates', 'blog_posts', 'case_studies', 'lab_items', 'site_content', 'seo_pages', 'settings']
   loop
     execute format('drop trigger if exists %I_updated_at on %I', t, t);
     execute format('create trigger %I_updated_at before update on %I for each row execute function set_updated_at()', t, t);
   end loop;
 
   foreach t in array array['contacts', 'submissions', 'enrollments', 'certificates', 'batches', 'batch_members',
-                           'message_templates', 'messages', 'media', 'blog_posts', 'site_content', 'seo_pages',
+                           'message_templates', 'messages', 'media', 'blog_posts', 'case_studies', 'lab_items', 'site_content', 'seo_pages',
                            'seo_keywords', 'settings', 'admin_login_attempts']
   loop
     execute format('alter table %I enable row level security', t);

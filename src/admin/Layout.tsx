@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Award,
+  BriefcaseBusiness,
+  FlaskConical,
   Columns3,
   FileText,
   GraduationCap,
@@ -47,6 +49,8 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "Website",
     items: [
+      { to: "/work", label: "Work", Icon: BriefcaseBusiness, match: starts("/work") },
+      { to: "/lab", label: "Lab", Icon: FlaskConical, match: starts("/lab") },
       { to: "/blog", label: "Blog", Icon: FileText, match: starts("/blog") },
       { to: "/content", label: "Content", Icon: PanelsTopLeft, match: starts("/content") },
       { to: "/seo", label: "SEO", Icon: Search, match: starts("/seo") },

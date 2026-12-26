@@ -1,13 +1,11 @@
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 
-import About from "./about";
 import FloatingWhatsapp from "./floatingWhatsapp";
 import { SeoOverrides, SiteDataProvider } from "./lib/site";
 import { BlogIndex, BlogPost } from "./blog";
 import Services from "./services";
-import Portfolio from "./portfolio";
 import Contact from "./contact";
 import School from "./school";
 import Consultation from "./consultation";
@@ -20,6 +18,9 @@ import { Privacy, Terms, NotFound } from "./legal";
 import HelloGiniPage from "./hellogini";
 import HomeV2 from "./v2/home";
 import { CapabilitiesIndex, CapabilityPage } from "./v2/capabilities";
+import { WorkIndex, CaseStudyPage } from "./v2/work";
+import LabPage from "./v2/lab";
+import AboutV2 from "./v2/about";
 
 import { MotionConfig } from 'motion/react';
 
@@ -50,9 +51,12 @@ export default function App() {
             <Route path="/" element={<HomeV2 />} />
             <Route path="/capabilities" element={<CapabilitiesIndex />} />
             <Route path="/capabilities/:slug" element={<CapabilityPage />} />
-            <Route path="/about" element={<About />} />
+            <Route path="/about" element={<AboutV2 />} />
             <Route path="/services" element={<Services />} />
-            <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/work" element={<WorkIndex />} />
+            <Route path="/work/:slug" element={<CaseStudyPage />} />
+            <Route path="/portfolio" element={<Navigate to="/work" replace />} />
+            <Route path="/lab" element={<LabPage />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/industries" element={<TrackPage id="industries" />} />
             <Route path="/corporate" element={<TrackPage id="corporate" />} />

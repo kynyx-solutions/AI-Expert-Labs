@@ -5,9 +5,12 @@ import { ArrowUpRight } from "lucide-react";
 import { capabilities } from "../data/capabilities";
 import { tracks } from "../data/tracks";
 import { flagship } from "../data/courses";
-import { AgentDemo, VoiceCard, partners, logoSize } from "../homeServices";
+import { AgentDemo, partners, logoSize } from "../homeServices";
+import { useCases } from "./data";
+import { CaseGrid, HelloGiniFeature } from "./work";
+import { LabCard, WorksWith, useLabOrSamples } from "./lab";
 import { CapabilityDemo } from "./demos";
-import { BigCta, CaseSlot, Chip, DemoFrame, GhostButton, Heading, Panel, Placeholder, PrimaryButton, Section, SitePage, StageBackdrop, Tag, TextLink } from "./kit";
+import { BigCta, DemoFrame, GhostButton, Heading, Panel, Placeholder, PrimaryButton, Section, SitePage, StageBackdrop, Tag, TextLink } from "./kit";
 
 /* ---------- Hero (the video block is unchanged from the original homepage) ---------- */
 
@@ -139,33 +142,18 @@ function Capabilities() {
 /* ---------- Proof ---------- */
 
 function Proof() {
+  const { data: cases, loading } = useCases();
   return (
     <Section>
       <Heading tag="Work" title="Proof, not promises." lead="What we have shipped, and what changed for the people using it." />
-      <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <Panel className="p-6 md:p-9 grid gap-8 md:grid-cols-2 items-center">
-          <div>
-            <Chip>Voice AI · Our product</Chip>
-            <h3 className="mt-5 font-display font-semibold text-3xl tracking-[-0.02em] text-ink">HelloGini</h3>
-            <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-              A voice-first app for booking everyday services. People speak in their own language, HelloGini finds a verified professional and confirms the visit. Built and run by our team.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-4">
-              <TextLink to="/hellogini" label="Read the story" />
-            </div>
-          </div>
-          <VoiceCard />
-        </Panel>
-        <div className="grid gap-5">
-          <CaseSlot sector="Agentic AI" />
+      <HelloGiniFeature />
+      {!loading && (
+        <div className="mt-5">
+          <CaseGrid cases={cases.slice(0, 3)} fill={3} />
         </div>
-      </div>
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <CaseSlot sector="LLM apps & RAG" />
-        <CaseSlot sector="Generative AI" />
-      </div>
+      )}
       <div className="mt-8">
-        <TextLink to="/portfolio" label="All work" />
+        <TextLink to="/work" label="All work" />
       </div>
     </Section>
   );
@@ -173,15 +161,8 @@ function Proof() {
 
 /* ---------- Lab ---------- */
 
-const EXPERIMENTS = [
-  { status: "Research", tone: "text-sky-700 border-sky-200 bg-sky-50", title: "Voice agents in Bhojpuri and Maithili", text: "Speech models that understand regional languages callers actually use." },
-  { status: "In pilot", tone: "text-amber-700 border-amber-200 bg-amber-50", title: "GST invoice agent", text: "Reads vendor invoices, checks GST details and posts them to the books." },
-  { status: "Live", tone: "text-emerald-700 border-emerald-200 bg-emerald-50", title: "MCP connectors for Indian business apps", text: "Let AI agents work safely inside the tools Indian teams already use." },
-];
-
-const WORKS_WITH = ["Claude", "GPT", "Gemini", "Llama", "Whisper", "ElevenLabs", "LangGraph", "n8n", "MCP", "Postgres + pgvector"];
-
 function Lab() {
+  const { items, sample, loading } = useLabOrSamples();
   return (
     <Section className="bg-paper/70 border-y border-line">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -189,27 +170,17 @@ function Lab() {
           <Tag className="mb-5">In the lab</Tag>
           <h2 className="font-display font-semibold text-[34px] md:text-[52px] leading-[1.04] tracking-[-0.03em] text-ink">What we are building next.</h2>
         </div>
-        <Placeholder>Experiments: confirm names and status</Placeholder>
+        {sample ? <Placeholder>Sample experiments: add real ones in the admin</Placeholder> : <TextLink to="/lab" label="Visit the lab" />}
       </div>
-      <div className="grid gap-5 md:grid-cols-3">
-        {EXPERIMENTS.map((e) => (
-          <Panel key={e.title} className="p-6 md:p-7">
-            <span className={`inline-flex rounded-full border px-2.5 py-1 font-mono text-[11px] ${e.tone}`}>● {e.status}</span>
-            <h3 className="mt-5 font-display font-semibold text-xl text-ink leading-snug">{e.title}</h3>
-            <p className="mt-2 text-[15px] text-slate-600">{e.text}</p>
-          </Panel>
-        ))}
-      </div>
-      <div className="mt-10 flex flex-col lg:flex-row lg:items-center gap-5">
-        <p className="font-mono text-xs uppercase tracking-[0.14em] text-slate-500 shrink-0">Works with</p>
-        <ul className="flex flex-wrap gap-2">
-          {WORKS_WITH.map((w) => (
-            <li key={w}>
-              <Chip>{w}</Chip>
-            </li>
+      {!loading && (
+        <div className="grid gap-5 md:grid-cols-3">
+          {items.slice(0, 3).map((i) => (
+            <LabCard key={i.id} item={i} />
           ))}
-        </ul>
-        <Placeholder>Confirm the tools the team uses</Placeholder>
+        </div>
+      )}
+      <div className="mt-10">
+        <WorksWith />
       </div>
     </Section>
   );

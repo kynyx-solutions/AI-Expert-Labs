@@ -157,7 +157,7 @@ const Services = () => {
         title="AI agents, software and advice, from one team."
         lead="We build AI agents and integrations, custom software, websites and mobile apps. We also advise on technology and train teams to use AI."
         primary={{ to: "/consultation", label: "Book a free consultation" }}
-        secondary={{ to: "/portfolio", label: "See our work" }}
+        secondary={{ to: "/work", label: "See our work" }}
       />
 
       {/* WHAT WE DO */}

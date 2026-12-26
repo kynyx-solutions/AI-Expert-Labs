@@ -2,6 +2,7 @@ import * as contacts from "../services/contacts.service.js";
 import * as batches from "../services/batches.service.js";
 import * as messages from "../services/messages.service.js";
 import * as website from "../services/website.service.js";
+import * as work from "../services/work.service.js";
 import * as settings from "../services/settings.service.js";
 import { checkAdminPassword } from "../services/adminSession.service.js";
 import { sendPlainEmail } from "../services/mail.service.js";
@@ -74,12 +75,34 @@ export const deleteMedia = wrap(async (req, res) => {
   done(res);
 });
 
+/* Work (case studies) and Lab */
+export const listCases = wrap(async (req, res) => ok(res, await work.listCasesAdmin()));
+export const getCase = wrap(async (req, res) => ok(res, await work.getCaseAdmin(req.params.id)));
+export const createCase = wrap(async (req, res) => ok(res, await work.createCase(req.body), 201));
+export const updateCase = wrap(async (req, res) => ok(res, await work.updateCase(req.params.id, req.body)));
+export const deleteCase = wrap(async (req, res) => {
+  await work.deleteCase(req.params.id);
+  done(res);
+});
+export const listLab = wrap(async (req, res) => ok(res, await work.listLabAdmin()));
+export const createLab = wrap(async (req, res) => ok(res, await work.createLab(req.body), 201));
+export const updateLab = wrap(async (req, res) => ok(res, await work.updateLab(req.params.id, req.body)));
+export const deleteLab = wrap(async (req, res) => {
+  await work.deleteLab(req.params.id);
+  done(res);
+});
+
 /* Content & SEO */
 export const getContent = wrap(async (req, res) => ok(res, await website.getContent()));
 export const saveContent = wrap(async (req, res) => ok(res, await website.saveContent(req.params.key, req.body || {})));
 export const getSeo = wrap(async (req, res) => {
-  const [pages, keywords, posts] = await Promise.all([website.listSeoPages(), website.listKeywords(), website.publishedSlugs()]);
-  ok(res, { pages, keywords, blog: posts.map((p) => `/blog/${p.slug}`) });
+  const [pages, keywords, posts, cases] = await Promise.all([
+    website.listSeoPages(),
+    website.listKeywords(),
+    website.publishedSlugs(),
+    work.publishedCaseSlugs(),
+  ]);
+  ok(res, { pages, keywords, blog: [...cases.map((c) => `/work/${c.slug}`), ...posts.map((p) => `/blog/${p.slug}`)] });
 });
 export const saveSeoPage = wrap(async (req, res) => ok(res, await website.saveSeoPage(req.body || {})));
 export const deleteSeoPage = wrap(async (req, res) => {
@@ -128,6 +151,20 @@ export const publicPost = wrap(async (req, res) => {
   res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60, stale-while-revalidate=300");
   ok(res, post);
 });
+export const publicCases = wrap(async (req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60, stale-while-revalidate=300");
+  ok(res, await work.listPublishedCases(req.query));
+});
+export const publicCase = wrap(async (req, res) => {
+  const item = await work.getPublishedCase(req.params.slug);
+  if (!item) return res.status(404).json({ success: false, message: "Case study not found." });
+  res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60, stale-while-revalidate=300");
+  ok(res, item);
+});
+export const publicLab = wrap(async (req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60, stale-while-revalidate=300");
+  ok(res, await work.listPublicLab());
+});
 export const media = wrap(async (req, res) => {
   const file = await website.getMedia(req.params.id);
   if (!file) return res.status(404).json({ success: false, message: "Image not found." });
@@ -139,12 +176,15 @@ export const media = wrap(async (req, res) => {
 });
 export const blogSitemap = wrap(async (req, res) => {
   const site = (process.env.SITE_URL || "https://aixpertslabs.com").replace(/\/+$/, "");
-  const posts = await website.publishedSlugs();
+  const [posts, cases] = await Promise.all([website.publishedSlugs(), work.publishedCaseSlugs()]);
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const urls = [
     `  <url><loc>${site}/blog</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
     ...posts.map(
       (p) => `  <url><loc>${esc(`${site}/blog/${p.slug}`)}</loc><lastmod>${new Date(p.updated_at).toISOString().slice(0, 10)}</lastmod><priority>0.6</priority></url>`
+    ),
+    ...cases.map(
+      (c) => `  <url><loc>${esc(`${site}/work/${c.slug}`)}</loc><lastmod>${new Date(c.updated_at).toISOString().slice(0, 10)}</lastmod><priority>0.7</priority></url>`
     ),
   ];
   res.setHeader("Content-Type", "application/xml; charset=utf-8");

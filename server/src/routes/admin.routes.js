@@ -72,6 +72,17 @@ router.get("/media", m.listMedia);
 router.post("/media", uploadImage, m.uploadMedia);
 router.delete("/media/:id", m.deleteMedia);
 
+// Work and Lab
+router.get("/cases", m.listCases);
+router.post("/cases", m.createCase);
+router.get("/cases/:id", m.getCase);
+router.put("/cases/:id", m.updateCase);
+router.delete("/cases/:id", m.deleteCase);
+router.get("/lab", m.listLab);
+router.post("/lab", m.createLab);
+router.put("/lab/:id", m.updateLab);
+router.delete("/lab/:id", m.deleteLab);
+
 // Website content & SEO
 router.get("/content", m.getContent);
 router.put("/content/:key", m.saveContent);

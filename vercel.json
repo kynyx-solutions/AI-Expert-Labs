@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/portfolio", "destination": "/work", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/blog-sitemap.xml", "destination": "/api" },
