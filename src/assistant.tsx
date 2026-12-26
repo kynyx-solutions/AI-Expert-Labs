@@ -135,8 +135,29 @@ function DetailsForm({ initial, onDone }: { initial: Visitor | null; onDone: (v:
   );
 }
 
-/** Turns [text](url) and bare URLs into links; links to this site open in the app. */
+/** Shows **bold** text and turns [text](url) and bare URLs into links; links to this site open in the app. */
 function RichText({ text, onNavigate }: { text: string; onNavigate: () => void }) {
+  // **bold** (or __bold__) first; links inside a bold run still work.
+  const runs = text.split(/\*\*(.+?)\*\*|__(.+?)__/g);
+  if (runs.length > 1) {
+    return (
+      <>
+        {runs.map((run, i) =>
+          run === undefined || run === "" ? null : i % 3 === 0 ? (
+            <Links key={i} text={run} onNavigate={onNavigate} />
+          ) : (
+            <strong key={i} className="font-semibold text-ink">
+              <Links text={run} onNavigate={onNavigate} />
+            </strong>
+          )
+        )}
+      </>
+    );
+  }
+  return <Links text={text} onNavigate={onNavigate} />;
+}
+
+function Links({ text, onNavigate }: { text: string; onNavigate: () => void }) {
   const parts: ReactNode[] = [];
   const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s)]+[^\s).,!?])/g;
   let last = 0;
