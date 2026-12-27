@@ -207,8 +207,15 @@ const toDraft = (p: Post): Draft => ({
   seoTitle: p.seoTitle,
   seoDescription: p.seoDescription,
   focusKeyword: p.focusKeyword,
-  publishedAt: p.publishedAt ? p.publishedAt.slice(0, 16) : "",
+  publishedAt: p.publishedAt ? toLocalInput(p.publishedAt) : "",
 });
+
+/** A stored UTC time as the "YYYY-MM-DDTHH:mm" in local time that a datetime-local input shows; saving reads it back as local time. */
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 async function uploadImage(file: File, alt = ""): Promise<Media> {
   const form = new FormData();
