@@ -21,3 +21,10 @@
 .blog-prose table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
 .blog-prose th, .blog-prose td { border: 1px solid #e2e8f0; padding: 0.5em 0.75em; text-align: left; }
 .blog-prose th { background: #f8fafc; color: #0f172a; font-weight: 600; }
+
+/* Phones: tighter tables so a three-column comparison fits the text width. */
+@media (max-width: 640px) {
+  .blog-prose table { font-size: 0.82em; }
+  .blog-prose th, .blog-prose td { padding: 0.45em 0.5em; overflow-wrap: break-word; }
+  .blog-prose td:first-child, .blog-prose th:first-child { min-width: 6.5em; }
+}
